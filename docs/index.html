@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkedIn Growth (demo)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1c1f24; --muted: #687080; --line: #e3e6ea;
+    --brand: #0a66c2; --brand-ink: #fff; --ok: #1f7a4d; --warn: #a15c00; --bad: #b42318;
+    --chip: #eef2f7; --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1114; --panel: #171a1f; --ink: #e8eaed; --muted: #9aa3ae; --line: #2a2f37;
+            --brand: #4b9be6; --brand-ink: #071421; --chip: #222832; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 24px; padding: 0 24px; height: 56px;
+           background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 16px; margin: 0; white-space: nowrap; }
+  nav { display: flex; gap: 4px; overflow-x: auto; }
+  nav button { background: none; border: 0; padding: 8px 12px; border-radius: 8px; color: var(--muted);
+               font: inherit; cursor: pointer; white-space: nowrap; }
+  nav button.active { background: var(--chip); color: var(--ink); font-weight: 600; }
+  #conn { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  section { display: none; } section.active { display: block; }
+  h2 { font-size: 20px; margin: 0 0 4px; } .sub { color: var(--muted); margin: 0 0 20px; }
+  h3 { font-size: 15px; margin: 24px 0 10px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .stat .n { font-size: 28px; font-weight: 650; } .stat .l { color: var(--muted); font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  button.b, label.b { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+             padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  button.b:hover, label.b:hover { border-color: var(--muted); }
+  button.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  button.ok { color: var(--ok); } button.danger { color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  input, select, textarea { font: inherit; color: var(--ink); background: var(--panel);
+             border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  textarea { width: 100%; resize: vertical; }
+  textarea.post { min-height: 220px; font-size: 14px; line-height: 1.55; }
+  textarea.code { min-height: 520px; font: 13px/1.5 ui-monospace, Menlo, monospace; }
+  .chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 9px;
+          font-size: 12px; color: var(--muted); }
+  .chip.draft { color: var(--warn); } .chip.approved { color: var(--brand); }
+  .chip.published, .chip.won, .chip.meeting { color: var(--ok); } .chip.failed, .chip.rejected { color: var(--bad); }
+  .posts { display: grid; gap: 12px; }
+  .post .meta { margin-bottom: 8px; } .why { color: var(--muted); font-size: 13px; margin: 8px 0; }
+  .warn { color: var(--warn); font-size: 13px; }
+  .tabs2 { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tabs2 button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+                  padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .tabs2 button.active { color: var(--ink); border-color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line);
+          border-radius: var(--radius); overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; } td.num, th.num { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  .log { background: #0d1117; color: #d6dde6; font: 12.5px/1.55 ui-monospace, Menlo, monospace;
+         padding: 14px; border-radius: var(--radius); white-space: pre-wrap; max-height: 480px; overflow: auto; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; }
+  .copy { white-space: pre-wrap; background: var(--chip); padding: 10px; border-radius: 8px; margin: 6px 0; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink);
+           color: var(--bg); padding: 8px 16px; border-radius: 8px; opacity: 0; transition: opacity .2s;
+           pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; }
+  .steps li { margin: 6px 0; } .done { color: var(--ok); }
+  a { color: var(--brand); }
+</style>
+</head>
+<body>
+<div style="background:#fff4d6;color:#5a3d00;padding:8px 24px;font-size:13px;text-align:center;border-bottom:1px solid #f0d58a">
+  <b>Live demo</b> with sample data, saved only in your browser. Nothing is posted to LinkedIn and no AI is called.
+  <a href="https://github.com/AdarshS1612/linkedin-growth-agent" style="color:inherit">Get the real app</a> ·
+  <a href="#" onclick="lgDemoReset();return false" style="color:inherit">Reset demo</a>
+</div>
+<header>
+  <h1>LinkedIn Growth</h1>
+  <nav id="nav">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="posts">Posts</button>
+    <button data-tab="outreach">Outreach</button>
+    <button data-tab="leads">Leads</button>
+    <button data-tab="agent">Agent</button>
+    <button data-tab="insights">Insights</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div id="conn">…</div>
+</header>
+
+<main>
+  <!-- OVERVIEW -->
+  <section id="overview" class="active">
+    <h2>Overview</h2>
+    <p class="sub">Your agent drafts; you approve. Approved posts publish automatically at their scheduled time.</p>
+    <div class="grid" id="stats"></div>
+    <h3>Setup</h3>
+    <div class="card"><ol class="steps" id="setup"></ol></div>
+    <h3>This week</h3>
+    <div class="row">
+      <button class="b primary" onclick="runTask('content')">Draft next week's posts</button>
+      <button class="b" onclick="go('posts')">Review drafts</button>
+      <button class="b" onclick="runTask('leads')">Qualify new leads</button>
+      <button class="b" onclick="go('outreach')">Today's outreach</button>
+      <button class="b" onclick="runTask('insights')">Learn from stats</button>
+    </div>
+  </section>
+
+  <!-- POSTS -->
+  <section id="posts">
+    <div class="row"><h2>Posts</h2><div class="spacer"></div>
+      <button class="b" onclick="newPost()">+ Write a post</button></div>
+    <p class="sub">Edit anything before approving. Rejecting with a reason teaches the agent.</p>
+    <div class="tabs2" id="postFilter">
+      <button data-s="draft" class="active">Drafts</button>
+      <button data-s="approved">Scheduled</button>
+      <button data-s="published">Published</button>
+      <button data-s="rejected">Rejected</button>
+      <button data-s="failed">Failed</button>
+    </div>
+    <div class="posts" id="postList"></div>
+  </section>
+
+  <!-- OUTREACH -->
+  <section id="outreach">
+    <h2>Today's outreach</h2>
+    <p class="sub">Open the profile, paste the note into a connection request, then mark it sent. You send each one yourself, which keeps your account safe.</p>
+    <div class="posts" id="outreachList"></div>
+  </section>
+
+  <!-- LEADS -->
+  <section id="leads">
+    <div class="row"><h2>Leads</h2><div class="spacer"></div>
+      <label class="b">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label>
+      <button class="b" onclick="addLead()">+ Add lead</button></div>
+    <p class="sub">LinkedIn's Connections.csv export works as is, or use columns: name, title, company, location, profile_url, notes.</p>
+    <div class="tabs2" id="leadFilter">
+      <button data-s="" class="active">All</button><button data-s="new">New</button>
+      <button data-s="scored">Qualified</button><button data-s="sent">Sent</button>
+      <button data-s="accepted">Accepted</button><button data-s="replied">Replied</button>
+      <button data-s="meeting">Meeting</button><button data-s="won">Won</button>
+      <button data-s="skipped">Skipped</button>
+    </div>
+    <div id="leadTable"></div>
+  </section>
+
+  <!-- AGENT -->
+  <section id="agent">
+    <h2>Agent</h2>
+    <p class="sub">Each task runs Claude with your config. It can only draft and score. Publishing and sending stay with you.</p>
+    <div class="grid">
+      <div class="card"><b>Content</b><p class="sub" style="margin:4px 0 10px">Plans and writes next week's posts into your posting slots.</p>
+        <button class="b primary" onclick="runTask('content')">Run</button></div>
+      <div class="card"><b>Leads</b><p class="sub" style="margin:4px 0 10px">Scores new leads against your ICP and writes connection notes and follow-ups.</p>
+        <button class="b primary" onclick="runTask('leads')">Run</button></div>
+      <div class="card"><b>Insights</b><p class="sub" style="margin:4px 0 10px">Studies post stats and saves what works.</p>
+        <button class="b primary" onclick="runTask('insights')">Run</button></div>
+    </div>
+    <h3>Instructions for the next run (optional)</h3>
+    <input id="note" style="width:100%" placeholder="e.g. include one post announcing our webinar on Jan 20">
+    <h3>Output</h3>
+    <div class="log" id="log">No run yet.</div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="insights">
+    <h2>Insights</h2>
+    <p class="sub">Add stats 2-3 days after a post goes out (from "View analytics" on the post). The agent learns from them.</p>
+    <div id="perf"></div>
+    <h3>What the agent has learned</h3>
+    <div id="learnings"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings">
+    <h2>Settings</h2>
+    <p class="sub">Your voice, goals, ICP, content themes and schedule. The agent re-reads this on every run.</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="row"><b>LinkedIn</b><span id="liState" class="chip">…</span><div class="spacer"></div>
+        <a class="b" href="/auth/linkedin" style="text-decoration:none">Connect / reconnect LinkedIn</a></div>
+      <div class="row" style="margin-top:10px"><b>Auto-publish approved posts</b>
+        <input type="checkbox" id="auto" onchange="toggleAuto(this.checked)"><span class="sub" style="margin:0" id="autoInfo"></span></div>
+    </div>
+    <textarea class="code" id="cfg" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px"><button class="b primary" onclick="saveCfg()">Save settings</button></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script src="demo.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let TZ = "UTC", postStatus = "draft", leadStatus = "", currentRun = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { "X-LG": "1",
+    ...(opts.body && !(opts.body instanceof FormData) ? {"Content-Type": "application/json"} : {}),
+    ...(opts.headers || {}) } });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+const post = (p, b) => api(p, { method: "POST", body: b instanceof FormData ? b : JSON.stringify(b || {}) });
+const patch = (p, b) => api(p, { method: "PATCH", body: JSON.stringify(b) });
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+async function safely(fn) { try { await fn(); } catch (e) { toast(e.message); } }
+
+const fmt = iso => iso ? new Date(iso).toLocaleString(undefined, { timeZone: TZ, weekday: "short",
+  day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "unscheduled";
+// <input type=datetime-local> works in the browser's zone; convert to/from the config's zone.
+function toLocalInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric",
+    month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {});
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+function fromLocalInput(v) {
+  if (!v) return null;
+  const guess = new Date(v + "Z");                    // treat as UTC, then correct by TZ offset
+  const back = new Date(toLocalInput(guess.toISOString()) + "Z");
+  return new Date(guess - (back - guess)).toISOString().replace(".000Z", "+00:00");
+}
+
+// ── navigation ────────────────────────────
+function go(tab) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === tab));
+  ({ overview: loadStatus, posts: loadPosts, outreach: loadOutreach, leads: loadLeads,
+     insights: loadInsights, settings: loadSettings, agent: () => {} })[tab]();
+  history.replaceState(null, "", "#" + tab);
+}
+$("#nav").onclick = e => e.target.dataset.tab && go(e.target.dataset.tab);
+$("#postFilter").onclick = e => { if (!e.target.dataset.s) return; postStatus = e.target.dataset.s;
+  [...$("#postFilter").children].forEach(b => b.classList.toggle("active", b === e.target)); loadPosts(); };
+$("#leadFilter").onclick = e => { if (e.target.dataset.s === undefined) return; leadStatus = e.target.dataset.s;
+  [...$("#leadFilter").children].forEach(b => b.classList.toggle("active", b === e.target)); loadLeads(); };
+
+// ── overview ──────────────────────────────
+async function loadStatus() {
+  const s = await api("/api/status"); TZ = s.timezone || "UTC";
+  $("#conn").innerHTML = s.linkedin.connected
+    ? `● ${esc(s.linkedin.name)} · token ${s.linkedin.days_left}d`
+    : `<a href="/auth/linkedin">Connect LinkedIn</a>`;
+  const n = (o, k) => o[k] || 0;
+  $("#stats").innerHTML = [
+    ["Drafts to review", n(s.posts, "draft")], ["Scheduled", n(s.posts, "approved")],
+    ["Published", n(s.posts, "published")], ["New leads", n(s.leads, "new")],
+    ["Qualified, not contacted", n(s.leads, "scored")], ["Conversations", n(s.leads, "replied") + n(s.leads, "meeting")],
+  ].map(([l, v]) => `<div class="card stat"><div class="n">${v}</div><div class="l">${l}</div></div>`).join("");
+  const step = (done, html) => `<li class="${done ? "done" : ""}">${done ? "✓ " : ""}${html}</li>`;
+  const cfgDone = s.profile_name && s.profile_name !== "Your Name";
+  $("#setup").innerHTML =
+    step(s.claude_configured, "Claude connected: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code>, then restart") +
+    step(cfgDone, `Fill in your voice, goals and ICP in <a href="#" onclick="go('settings')">Settings</a>`) +
+    step(s.linkedin.app_configured, "Create a LinkedIn developer app and add its Client ID and Secret to <code>.env</code> (see README)") +
+    step(s.linkedin.connected, `<a href="/auth/linkedin">Connect your LinkedIn account</a>`);
+  if (s.agent_running && !currentRun) { currentRun = s.agent_running; pollRun(); }
+  return s;
+}
+
+// ── posts ─────────────────────────────────
+async function loadPosts() {
+  const list = await api("/api/posts?status=" + postStatus);
+  $("#postList").innerHTML = list.length ? list.map(postCard).join("")
+    : `<div class="card empty">Nothing here. ${postStatus === "draft" ? `<a href="#" onclick="runTask('content')">Ask the agent to draft posts</a>` : ""}</div>`;
+}
+function postCard(p) {
+  const editable = ["draft", "approved", "rejected", "failed"].includes(p.status);
+  const when = p.published_at || p.scheduled_for;
+  return `<div class="card post" id="p${p.id}">
+    <div class="row meta"><b>#${p.id}</b><span class="chip ${p.status}">${p.status === "approved" ? "scheduled" : p.status}</span>
+      ${p.pillar ? `<span class="chip">${esc(p.pillar)}</span>` : ""}${p.hook_type ? `<span class="chip">${esc(p.hook_type)} hook</span>` : ""}
+      <div class="spacer"></div><span class="sub" style="margin:0">${fmt(when)}</span></div>
+    ${editable ? `<textarea class="post" id="t${p.id}">${esc(p.text)}</textarea>` : `<div class="copy">${esc(p.text)}</div>`}
+    <div class="row sub" style="margin:4px 0 0"><span id="c${p.id}">${p.text.length} chars</span>
+      ${/\[[A-Z][^\]]*\]/.test(p.text) ? `<span class="warn">⚠ fill in the [PLACEHOLDERS] before approving</span>` : ""}</div>
+    ${p.rationale ? `<div class="why">Why: ${esc(p.rationale)}</div>` : ""}
+    ${p.feedback ? `<div class="why">Your feedback: ${esc(p.feedback)}</div>` : ""}
+    ${p.error ? `<div class="warn">Error: ${esc(p.error)}</div>` : ""}
+    ${editable ? `<div class="row" style="margin-top:10px">
+      <input type="datetime-local" id="w${p.id}" value="${toLocalInput(p.scheduled_for)}" title="Time in ${TZ}">
+      <span class="sub" style="margin:0">${TZ}</span><div class="spacer"></div>
+      <button class="b" onclick="savePost(${p.id})">Save</button>
+      ${p.status !== "rejected" ? `<button class="b danger" onclick="rejectPost(${p.id})">Reject</button>` : ""}
+      ${p.status === "approved"
+        ? `<button class="b" onclick="setStatus(${p.id}, 'draft')">Unschedule</button>
+           <button class="b primary" onclick="publishNow(${p.id})">Publish now</button>`
+        : `<button class="b primary" onclick="approve(${p.id})">Approve</button>`}
+    </div>` : ""}
+    ${p.status === "published" ? `<div class="row" style="margin-top:10px">
+      ${p.linkedin_urn ? `<a href="https://www.linkedin.com/feed/update/${esc(p.linkedin_urn)}/" target="_blank">View on LinkedIn ↗</a>` : ""}
+      <div class="spacer"></div><button class="b" onclick="go('insights')">Add stats</button></div>` : ""}
+  </div>`;
+}
+document.addEventListener("input", e => { if (e.target.id?.startsWith("t") && $("#c" + e.target.id.slice(1)))
+  $("#c" + e.target.id.slice(1)).textContent = e.target.value.length + " chars"; });
+const postFields = id => ({ text: $("#t" + id).value, scheduled_for: fromLocalInput($("#w" + id).value) });
+const savePost = id => safely(async () => { await patch(`/api/posts/${id}`, postFields(id)); toast("Saved"); loadPosts(); });
+const setStatus = (id, status) => safely(async () => { await patch(`/api/posts/${id}`, { status }); loadPosts(); });
+const approve = id => safely(async () => {
+  if (/\[[A-Z][^\]]*\]/.test($("#t" + id).value) && !confirm("This post still has [PLACEHOLDERS]. Approve anyway?")) return;
+  await patch(`/api/posts/${id}`, postFields(id));                 // save edits first
+  const p = await patch(`/api/posts/${id}`, { status: "approved" });
+  toast("Approved: publishes " + fmt(p.scheduled_for)); loadPosts(); });
+const rejectPost = id => safely(async () => {
+  const fb = prompt("Why reject it? (the agent learns from this)"); if (fb === null) return;
+  await patch(`/api/posts/${id}`, { status: "rejected", feedback: fb }); loadPosts(); });
+const publishNow = id => safely(async () => {
+  if (!confirm("Publish this post to LinkedIn right now?")) return;
+  const r = await post(`/api/posts/${id}/publish`); toast("Published"); loadPosts();
+  if (r.url) window.open(r.url, "_blank"); });
+const newPost = () => safely(async () => {
+  const { id } = await post("/api/posts", { text: "Write your post here…" });
+  postStatus = "draft"; [...$("#postFilter").children].forEach(b => b.classList.toggle("active", b.dataset.s === "draft"));
+  await loadPosts(); $("#t" + id)?.focus(); });
+
+// ── outreach ──────────────────────────────
+async function loadOutreach() {
+  const list = await api("/api/leads?status=scored&min_score=60&limit=15");
+  $("#outreachList").innerHTML = list.length ? list.map(l => `<div class="card" id="o${l.id}">
+    <div class="row"><b>${esc(l.name)}</b><span class="chip">score ${l.score}</span>
+      <span class="sub" style="margin:0">${esc(l.title || "")} ${l.company ? "@ " + esc(l.company) : ""}</span>
+      <div class="spacer"></div>${l.profile_url ? `<a href="${esc(l.profile_url)}" target="_blank" rel="noopener">Open profile ↗</a>` : ""}</div>
+    <div class="why">${esc(l.score_reason || "")}</div>
+    <div class="row"><b>Connection note</b><button class="b" onclick="copy(this)" data-t="${esc(l.outreach_note)}">Copy</button></div>
+    <div class="copy">${esc(l.outreach_note || "(none)")}</div>
+    <div class="row"><b>Follow-up after they accept</b><button class="b" onclick="copy(this)" data-t="${esc(l.followup_msg)}">Copy</button></div>
+    <div class="copy">${esc(l.followup_msg || "(none)")}</div>
+    <div class="row" style="margin-top:8px"><div class="spacer"></div>
+      <button class="b" onclick="leadStatusSet(${l.id}, 'skipped', true)">Skip</button>
+      <button class="b primary" onclick="leadStatusSet(${l.id}, 'sent', true)">Mark sent</button></div>
+  </div>`).join("") : `<div class="card empty">No qualified leads waiting. Import leads, then run the <a href="#" onclick="runTask('leads')">Leads task</a>.</div>`;
+}
+function copy(btn) { navigator.clipboard.writeText(btn.dataset.t || ""); toast("Copied"); }
+const leadStatusSet = (id, status, fromOutreach) => safely(async () => {
+  await patch(`/api/leads/${id}`, { status });
+  if (fromOutreach) $("#o" + id)?.remove(); else loadLeads(); });
+
+// ── leads ─────────────────────────────────
+const STAGES = ["new", "scored", "sent", "accepted", "replied", "meeting", "won", "skipped"];
+async function loadLeads() {
+  const list = await api("/api/leads?status=" + leadStatus);
+  $("#leadTable").innerHTML = list.length ? `<table><tr><th>Name</th><th>Role</th><th class="num">Score</th><th>Why</th><th>Stage</th></tr>
+    ${list.map(l => `<tr><td>${l.profile_url ? `<a href="${esc(l.profile_url)}" target="_blank" rel="noopener">${esc(l.name)}</a>` : esc(l.name)}</td>
+      <td>${esc(l.title || "")}<br><span class="sub">${esc(l.company || "")} ${esc(l.location || "")}</span></td>
+      <td class="num">${l.score ?? "–"}</td><td class="sub">${esc(l.score_reason || "")}</td>
+      <td><select onchange="leadStatusSet(${l.id}, this.value)">${STAGES.map(s =>
+        `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`
+    : `<div class="card empty">No leads yet. Import a CSV to start.</div>`;
+}
+const importCsv = input => safely(async () => {
+  const fd = new FormData(); fd.append("file", input.files[0]); input.value = "";
+  const r = await post("/api/leads/import", fd);
+  toast(`Imported ${r.added} leads (${r.skipped} skipped)`); loadLeads(); });
+const addLead = () => safely(async () => {
+  const name = prompt("Name"); if (!name) return;
+  const title = prompt("Title (optional)") || null, company = prompt("Company (optional)") || null;
+  const profile_url = prompt("LinkedIn profile URL (optional)") || null;
+  const notes = prompt("Notes, e.g. 'commented on my post about X' (optional)") || null;
+  await post("/api/leads", { name, title, company, profile_url, notes }); toast("Lead added"); loadLeads(); });
+
+// ── agent ─────────────────────────────────
+const runTask = task => safely(async () => {
+  const { id } = await post("/api/agent/run", { task, note: $("#note").value });
+  $("#note").value = ""; currentRun = id; go("agent"); $("#log").textContent = `Starting ${task}…`; pollRun(); });
+async function pollRun() {
+  if (!currentRun) return;
+  const r = await api("/api/agent/runs/" + currentRun).catch(() => null);
+  if (!r) { currentRun = null; return; }
+  const el = $("#log"), atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 30;
+  el.textContent = `[${r.task}] ${r.status}${r.note ? " · " + r.note : ""}\n\n` + r.log.join("\n");
+  if (atBottom) el.scrollTop = el.scrollHeight;
+  if (r.status === "running") setTimeout(pollRun, 1500);
+  else { currentRun = null; toast(`Agent ${r.task} ${r.status === "done" ? "finished" : "failed"}`); loadStatus(); }
+}
+
+// ── insights ──────────────────────────────
+async function loadInsights() {
+  const { posts, learnings } = await api("/api/performance");
+  const k = ["impressions", "reactions", "comments", "reposts", "profile_views", "new_followers"];
+  $("#perf").innerHTML = posts.length ? `<table><tr><th>Post</th>${k.map(x => `<th class="num">${x.replace("_", " ")}</th>`).join("")}<th></th></tr>
+    ${posts.map(p => `<tr><td><b>#${p.id}</b> <span class="sub">${fmt(p.published_at)}</span><br>${esc(p.text.split("\n")[0].slice(0, 80))}</td>
+      ${k.map(x => `<td class="num"><input id="s${p.id}${x}" type="number" min="0" style="width:80px;text-align:right" value="${p[x] ?? ""}"></td>`).join("")}
+      <td><button class="b" onclick="saveStats(${p.id})">Save</button></td></tr>`).join("")}</table>`
+    : `<div class="card empty">No published posts yet.</div>`;
+  $("#learnings").innerHTML = learnings.length ? `<div class="card"><ul>${learnings.map(l =>
+    `<li>${esc(l.text)} <span class="sub">${fmt(l.created_at)}</span></li>`).join("")}</ul></div>`
+    : `<div class="card empty">Nothing yet. Record stats on 5+ posts, then run the <a href="#" onclick="runTask('insights')">Insights task</a>.</div>`;
+}
+const saveStats = id => safely(async () => {
+  const k = ["impressions", "reactions", "comments", "reposts", "profile_views", "new_followers"];
+  await post(`/api/posts/${id}/stats`, Object.fromEntries(k.map(x => [x, +$(`#s${id}${x}`).value || 0])));
+  toast("Stats saved"); });
+
+// ── settings ──────────────────────────────
+async function loadSettings() {
+  $("#cfg").value = (await api("/api/config")).yaml;
+  const s = await loadStatus();
+  $("#liState").textContent = s.linkedin.connected ? `connected as ${s.linkedin.name} · ${s.linkedin.days_left} days left` : "not connected";
+  $("#auto").checked = s.autopublish.enabled;
+  $("#autoInfo").textContent = s.autopublish.last_check ? "last checked " + fmt(s.autopublish.last_check) : "checks every 5 minutes while this app runs";
+}
+const saveCfg = () => safely(async () => { await api("/api/config", { method: "PUT", body: JSON.stringify({ yaml: $("#cfg").value }) });
+  toast("Settings saved"); loadStatus(); });
+const toggleAuto = on => safely(async () => { await post("/api/autopublish", { enabled: on }); toast(on ? "Auto-publish on" : "Auto-publish off"); });
+
+// ── boot ──────────────────────────────────
+if (location.search.includes("connected=1")) { toast("LinkedIn connected"); history.replaceState(null, "", "/"); }
+loadStatus().then(() => go(location.hash.slice(1) || "overview")).catch(e => toast(e.message));
+setInterval(() => { if (!document.hidden) loadStatus().catch(() => {}); }, 30000);
+</script>
+</body>
+</html>

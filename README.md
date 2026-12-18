@@ -1,5 +1,7 @@
 # LinkedIn Growth: MCP server + Claude agent
 
+**[▶ Live demo of the dashboard](https://adarshs1612.github.io/linkedin-growth-agent/)** (sample data in your browser; nothing is posted and no AI is called). Rebuild it with `uv run python demo/build.py`.
+
 Grows your LinkedIn reach and brings you leads, using **only LinkedIn's official API**,
 with **you approving everything** before it goes out. Your account stays safe.
 
