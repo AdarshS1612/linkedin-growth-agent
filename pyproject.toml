@@ -1,8 +1,21 @@
 [project]
 name = "linkedin-growth"
 version = "0.1.0"
-description = "LinkedIn MCP server + Claude growth agent (official API, human-approved publishing)"
+description = "Find real problems to build for, connect with customers, investors and recruiters, and grow on LinkedIn. Claude agent + MCP server + web dashboard; you approve everything."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Adarsh Suryawanshi" }]
 requires-python = ">=3.10"
+keywords = ["linkedin", "mcp", "claude", "ai-agent", "lead-generation", "customer-discovery", "fastapi"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business",
+]
 dependencies = [
     "anthropic>=1.14",
     "mcp>=2.0",
@@ -14,6 +27,11 @@ dependencies = [
     "python-multipart>=0.0.9",
 ]
 
+[project.urls]
+Homepage = "https://github.com/AdarshS1612/linkedin-growth-agent"
+Demo = "https://adarshs1612.github.io/linkedin-growth-agent/"
+Issues = "https://github.com/AdarshS1612/linkedin-growth-agent/issues"
+
 [project.scripts]
 lg = "linkedin_growth.cli:main"
 linkedin-mcp = "linkedin_growth.mcp_server:main"
@@ -22,3 +40,11 @@ lg-web = "linkedin_growth.web:main"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

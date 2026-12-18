@@ -1,5 +1,10 @@
 # LinkedIn Growth: MCP server + Claude agent
 
+[![CI](https://github.com/AdarshS1612/linkedin-growth-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/AdarshS1612/linkedin-growth-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 **[▶ Live demo of the dashboard](https://adarshs1612.github.io/linkedin-growth-agent/)** (sample data in your browser; nothing is posted and no AI is called; try the Problems and Career tabs). Rebuild it with `uv run python demo/build.py`.
 
 One local tool for four jobs, with **you approving everything** that goes out:
@@ -184,3 +189,24 @@ For Claude Desktop, add this to `claude_desktop_config.json`:
 - **API version**: if LinkedIn returns "version not active", set `LINKEDIN_API_VERSION` in
   `.env` to a recent `YYYYMM`.
 - Data lives in `data/` (SQLite and your OAuth token). It is git-ignored; keep it private.
+
+---
+
+## Contributing
+
+Contributions are welcome: new Problem Radar sources, better prompts, dashboard improvements,
+docs. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The one hard rule is that nothing gets
+published, sent or approved without the user. Run the tests with `uv run pytest` (offline, no API keys).
+
+Security issues: see [SECURITY.md](SECURITY.md). Please report them privately.
+
+## License
+
+[MIT](LICENSE) © 2026 Adarsh Suryawanshi
+
+## Disclaimer
+
+This is an independent open-source project, not affiliated with or endorsed by LinkedIn, Reddit,
+Stack Exchange, GitHub, Y Combinator or Anthropic. It uses only official or openly documented APIs.
+You're responsible for following each platform's terms of use, including their rules on automation,
+data use and commercial use. Use it to have real conversations, not to spam.

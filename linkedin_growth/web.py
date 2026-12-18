@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import secrets
+from contextlib import asynccontextmanager
 import tempfile
 import threading
 import time
@@ -28,7 +29,13 @@ STATIC = Path(__file__).parent / "static"
 HOST, PORT = "127.0.0.1", int(os.environ.get("LG_PORT", "8765"))
 AUTOPUBLISH_EVERY = 300  # seconds
 
-app = FastAPI(title="LinkedIn Growth", docs_url=None, redoc_url=None)
+@asynccontextmanager
+async def lifespan(_app):
+    threading.Thread(target=SCHED.loop, daemon=True).start()   # auto-publisher
+    yield
+
+
+app = FastAPI(title="LinkedIn Growth", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
 # ── local-only safety ────────────────────────────────────────
@@ -416,11 +423,6 @@ class AutoIn(BaseModel):
 def autopublish(body: AutoIn):
     SCHED.state["enabled"] = body.enabled
     return SCHED.state
-
-
-@app.on_event("startup")
-def _startup():
-    threading.Thread(target=SCHED.loop, daemon=True).start()
 
 
 def main() -> None:
