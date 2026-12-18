@@ -60,3 +60,41 @@ agent:
   model: "claude-opus-5-5"
   effort: "high"               # low | medium | high | xhigh | max
   allow_web_search: true       # lets the agent look up trends/news for posts
+
+# ── Problem Radar: where and what to search for real problems ──
+discovery:
+  # What kinds of problems you're hunting for (the agent uses this to judge relevance).
+  focus: >
+    Operational problems that organisations (startups, SMBs, IT and engineering teams)
+    complain about and would pay to have solved, especially ones software + AI could fix.
+  # Search terms. Pair a topic with a pain phrase for better hits.
+  keywords:
+    - "is there a tool for"
+    - "manual process"
+    - "spreadsheet hell"
+    - "we waste hours"
+    - "looking for software"
+  sources:
+    hackernews: true
+    reddit: true            # needs REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET in .env
+    stackexchange: true
+    github: true            # optional GITHUB_TOKEN in .env raises the rate limit
+  subreddits: ["smallbusiness", "sysadmin", "SaaS", "startups", "Entrepreneur", "devops"]
+  stackexchange_sites: ["softwareengineering", "serverfault", "webapps"]
+  github_repos: []          # e.g. ["owner/repo"] to mine feature requests; empty = search all
+  lookback_days: 30
+  max_per_query: 25
+
+# ── Career: what recruiters should find you for ──
+career:
+  target_roles: ["Full Stack Engineer", "AI Engineer", "Founding Engineer", "Software Engineer (AI/LLM)"]
+  positioning: "Full stack engineer who builds AI-native products: LLM agents, MCP servers, tool use, end to end."
+  seniority: "Mid-level"     # edit: Junior / Mid-level / Senior
+  locations: ["Pune", "Bengaluru", "Remote"]   # example: edit to where you want to work
+  work_type: ["Remote", "Hybrid", "On-site"]
+  core_stack: ["TypeScript", "React", "Node.js", "Python", "FastAPI", "PostgreSQL", "SQLite",
+               "Claude API", "MCP", "LLM agents", "REST APIs", "Docker"]
+  highlights:                # real achievements; the agent will never invent these
+    - "Built an open-source LinkedIn growth agent: Claude agent + MCP server + FastAPI dashboard (github.com/AdarshS1612/linkedin-growth-agent)"
+    - "[Add your work experience highlights with numbers]"
+  current_role: "[Your current title and company]"

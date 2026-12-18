@@ -73,6 +73,8 @@ def status():
                                   or Path.home().joinpath(".config/anthropic").exists()),
         "posts": counts,
         "leads": db.lead_funnel(),
+        "signals": db.signal_counts(),
+        "problems": len(db.list_problems(with_evidence=False)),
         "autopublish": SCHED.state,
         "agent_running": RUNS.current,
         "timezone": cfg.get("content", {}).get("timezone", "UTC"),
@@ -201,8 +203,8 @@ def performance():
 
 # ── leads ────────────────────────────────────────────────────
 @app.get("/api/leads")
-def leads(status: str = "", min_score: int = -1, limit: int = 500):
-    return db.list_leads(status or None, limit, None if min_score < 0 else min_score)
+def leads(status: str = "", min_score: int = -1, limit: int = 500, type: str = ""):
+    return db.list_leads(status or None, limit, None if min_score < 0 else min_score, type or None)
 
 
 class LeadIn(BaseModel):
@@ -212,6 +214,7 @@ class LeadIn(BaseModel):
     location: str | None = None
     profile_url: str | None = None
     notes: str | None = None
+    type: str = "customer"
 
 
 @app.post("/api/leads")
@@ -236,6 +239,7 @@ async def import_leads(file: UploadFile = File(...)):
 
 class LeadPatch(BaseModel):
     status: str | None = None
+    type: str | None = None
     notes: str | None = None
     outreach_note: str | None = None
     followup_msg: str | None = None
@@ -244,8 +248,71 @@ class LeadPatch(BaseModel):
 @app.patch("/api/leads/{lead_id}")
 def patch_lead(lead_id: int, body: LeadPatch):
     fields = body.model_dump(exclude_none=True)
+    if fields.get("type") and fields["type"] not in db.LEAD_TYPES:
+        _err(ValueError("bad lead type"))
     if fields:
         db.update_lead(lead_id, **fields)
+    return {"ok": True}
+
+
+# ── problem radar ────────────────────────────────────────────
+@app.get("/api/problems")
+def problems(status: str = ""):
+    return db.list_problems(status or None)
+
+
+class ProblemPatch(BaseModel):
+    status: str
+
+
+@app.patch("/api/problems/{problem_id}")
+def patch_problem(problem_id: int, body: ProblemPatch):
+    if body.status not in ("new", "validating", "pursuing", "dropped"):
+        _err(ValueError("bad status"))
+    db.update_problem(problem_id, status=body.status)
+    return {"ok": True}
+
+
+@app.get("/api/signals")
+def signals(status: str = "new", limit: int = 100):
+    return db.list_signals(status or None, limit)
+
+
+class SignalIn(BaseModel):
+    text: str
+    url: str | None = None
+    author: str | None = None
+    author_url: str | None = None
+    where: str | None = "LinkedIn"
+
+
+@app.post("/api/signals")
+def add_signal(body: SignalIn):
+    """Manually paste a post (LinkedIn, X, a forum...) for the agent to analyse."""
+    if not body.text.strip():
+        _err(ValueError("text is required"))
+    sid = db.add_signal("manual", body.url or None, body.text.strip().split("\n")[0][:140], body.text,
+                        author=body.author, author_url=body.author_url, community=body.where)
+    if sid is None:
+        _err(ValueError("that URL was already added"))
+    return {"id": sid}
+
+
+# ── career / profile kit ─────────────────────────────────────
+@app.get("/api/profile-kit")
+def profile_kit():
+    return db.get_profile_kit()
+
+
+class SectionIn(BaseModel):
+    content: str
+
+
+@app.put("/api/profile-kit/{section}")
+def put_section(section: str, body: SectionIn):
+    if section not in db.PROFILE_SECTIONS:
+        _err(ValueError("unknown section"))
+    db.save_profile_section(section, body.content)
     return {"ok": True}
 
 
@@ -271,7 +338,11 @@ class Runs:
         from . import agent
         run = self.runs[rid]
         try:
-            agent.run(run["task"], run["note"], log=run["log"].append)
+            if run["task"] == "collect":       # fetch posts only, no AI
+                from . import collectors
+                collectors.collect(log=run["log"].append)
+            else:
+                agent.run(run["task"], run["note"], log=run["log"].append)
             run["status"] = "done"
         except Exception as e:  # noqa: BLE001
             run["log"].append(f"ERROR: {e}")
@@ -292,7 +363,7 @@ class RunIn(BaseModel):
 
 @app.post("/api/agent/run")
 def agent_run(body: RunIn):
-    if body.task not in ("content", "leads", "insights"):
+    if body.task not in ("content", "leads", "insights", "discover", "profile", "collect"):
         _err(ValueError("unknown task"))
     try:
         return {"id": RUNS.start(body.task, body.note)}

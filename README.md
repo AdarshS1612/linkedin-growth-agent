@@ -1,9 +1,17 @@
 # LinkedIn Growth: MCP server + Claude agent
 
-**[▶ Live demo of the dashboard](https://adarshs1612.github.io/linkedin-growth-agent/)** (sample data in your browser; nothing is posted and no AI is called). Rebuild it with `uv run python demo/build.py`.
+**[▶ Live demo of the dashboard](https://adarshs1612.github.io/linkedin-growth-agent/)** (sample data in your browser; nothing is posted and no AI is called; try the Problems and Career tabs). Rebuild it with `uv run python demo/build.py`.
 
-Grows your LinkedIn reach and brings you leads, using **only LinkedIn's official API**,
-with **you approving everything** before it goes out. Your account stays safe.
+One local tool for four jobs, with **you approving everything** that goes out:
+
+1. **Find real problems worth building a product for** (Problem Radar): collects public posts from
+   Hacker News, Reddit, Stack Exchange and GitHub (plus posts you paste from LinkedIn), and has
+   Claude group them into ranked problems, each with quotes, willingness-to-pay evidence and a validation plan.
+2. **Connect with the right people**: customers, design partners, investors, mentors, recruiters
+   and communities, each with its own scoring and message style. You send every message yourself.
+3. **Grow your LinkedIn reach**: posts in your voice, published through LinkedIn's official API.
+4. **Get found by recruiters**: a recruiter-ready profile kit (headline, About, experience, skills,
+   Open to Work settings) for your target roles.
 
 ```
              ┌───────────── you ─────────────┐
@@ -26,6 +34,9 @@ with **you approving everything** before it goes out. Your account stays safe.
 | `lg run content` | Agent plans next week, writes posts in your voice, and schedules them into your posting slots |
 | `lg run leads` | Agent scores imported leads against your ICP and writes personal connection notes and follow-ups |
 | `lg run insights` | Agent studies post stats and saves learnings that steer future content |
+| `lg run discover` | Collects posts from your sources, then finds, groups and ranks real problems, and saves people worth interviewing as leads |
+| `lg collect` | Collects posts only (no AI, free) |
+| `lg run profile` | Writes your recruiter-ready LinkedIn profile kit |
 | `lg review` | You approve, edit, reject (with feedback) or reschedule each draft |
 | `lg publish-due` | Publishes approved posts at their scheduled time (run from cron) |
 | `lg outreach` | Today's contact list: profile link, note and follow-up. You send them yourself |
@@ -86,9 +97,11 @@ uv run lg web        # opens http://localhost:8765 in your browser
 |---|---|
 | Overview | Setup checklist, pipeline numbers, one-click weekly actions |
 | Posts | Edit, approve, reject (with feedback), reschedule or publish drafts now |
-| Outreach | Today's qualified leads: open the profile, copy the note, mark it sent |
+| Problems | Ranked problems with evidence quotes and validation plans; paste posts you found |
+| Outreach | Today's qualified leads by type: open the profile, copy the message, mark it sent |
 | Leads | Import CSVs, add leads, move them through the stages |
 | Agent | Run content, leads or insights tasks with optional instructions and watch live output |
+| Career | Your profile kit with copy buttons; replace [PLACEHOLDERS], then paste into LinkedIn |
 | Insights | Enter post stats and see what the agent has learned |
 | Settings | Edit `config.yaml`, connect LinkedIn, toggle auto-publish |
 
@@ -96,7 +109,23 @@ While the dashboard is running it publishes approved posts at their scheduled ti
 so you don't need the cron job. It listens on 127.0.0.1 only and rejects cross-site
 requests, because it holds your LinkedIn token. Don't expose it to the internet.
 
-## 6. Weekly routine from the terminal (optional; same as the dashboard)
+## 6. Problem Radar sources
+
+Edit `discovery` in Settings: what problems you're looking for (`focus`), search phrases
+(`keywords`), subreddits, Stack Exchange sites and GitHub repos. Pair a topic with a pain phrase,
+like `"agency invoicing" manual`, for better hits.
+
+| Source | Setup |
+|---|---|
+| Hacker News | None |
+| Stack Exchange | None (optional `STACKEXCHANGE_KEY` raises the quota) |
+| GitHub issues | None (optional `GITHUB_TOKEN` with no scopes raises the rate limit) |
+| Reddit | Create a "script" app at reddit.com/prefs/apps and add `REDDIT_CLIENT_ID`/`REDDIT_CLIENT_SECRET` to `.env`. Free for personal research; commercial use needs Reddit's approval |
+| LinkedIn, X, forums, call notes | Paste them in Problems → "+ Paste a post" (LinkedIn has no search API) |
+
+Respect each community: talk to people about their problem, don't pitch in their threads.
+
+## 7. Weekly routine from the terminal (optional; same as the dashboard)
 
 ```bash
 uv run lg run content                 # Monday: draft the week's posts
@@ -116,7 +145,7 @@ Get a copy of your data → Connections*), people who comment on or react to you
 them with `lg` or Claude), event attendee lists, your CRM, and Sales Navigator lists you
 copy by hand. CSV columns: `name,title,company,location,profile_url,notes`.
 
-## 7. Automate the schedule (cron, if you don't keep the dashboard open)
+## 8. Automate the schedule (cron, if you don't keep the dashboard open)
 
 ```bash
 crontab -e
@@ -126,7 +155,7 @@ crontab -e
 0 18 * * 0  cd ~/linkedin-growth && ~/.local/bin/uv run lg run content >> data/cron.log 2>&1
 ```
 
-## 8. Use it from Claude Code (MCP)
+## 9. Use it from Claude Code (MCP)
 
 ```bash
 claude mcp add linkedin -- ~/.local/bin/uv --directory ~/linkedin-growth run linkedin-mcp

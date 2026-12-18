@@ -120,10 +120,11 @@ def get_learnings() -> str:
 # ── leads ────────────────────────────────────────────────────
 @mcp.tool()
 def add_lead(name: str, title: str = "", company: str = "", location: str = "",
-             profile_url: str = "", source: str = "manual", notes: str = "") -> str:
-    """Add a prospective lead (e.g. someone who commented on a post)."""
+             profile_url: str = "", source: str = "manual", notes: str = "",
+             type: str = "customer") -> str:
+    """Add a lead. type: customer | design-partner | investor | mentor | recruiter | community."""
     lid = db.add_lead(name, title or None, company or None, location or None,
-                      profile_url or None, source, notes or None)
+                      profile_url or None, source, notes or None, type=type)
     return f"Lead #{lid} added." if lid else "Lead already exists (same profile URL)."
 
 
@@ -161,6 +162,45 @@ def update_lead(lead_id: int, score: int = -1, score_reason: str = "",
 def lead_funnel() -> str:
     """Counts of leads per stage."""
     return _j(db.lead_funnel())
+
+
+# ── problem radar ────────────────────────────────────────────
+@mcp.tool()
+def list_problems(status: str = "") -> str:
+    """Ranked problems found by Problem Radar, with evidence quotes and links.
+    status: new | validating | pursuing | dropped (empty = all)."""
+    return _j(db.list_problems(status or None))
+
+
+@mcp.tool()
+def add_signal(text: str, url: str = "", author: str = "", where: str = "LinkedIn") -> str:
+    """Save a post someone wrote about a problem (e.g. pasted from LinkedIn) for the discover task."""
+    sid = db.add_signal("manual", url or None, text.strip().split("\n")[0][:140], text,
+                        author=author or None, community=where)
+    return f"Saved signal #{sid}." if sid else "Already saved (same URL)."
+
+
+@mcp.tool()
+def set_problem_status(problem_id: int, status: str) -> str:
+    """Move a problem to new | validating | pursuing | dropped."""
+    db.update_problem(problem_id, status=status)
+    return "Updated."
+
+
+# ── career ───────────────────────────────────────────────────
+@mcp.tool()
+def get_profile_kit() -> str:
+    """The recruiter-ready LinkedIn profile copy (headline, about, experience, skills...)."""
+    return _j(db.get_profile_kit())
+
+
+@mcp.tool()
+def save_profile_section(section: str, content: str) -> str:
+    """Save a profile kit section: headline | about | experience | skills | featured | settings | outreach."""
+    if section not in db.PROFILE_SECTIONS:
+        return f"Unknown section; use one of {db.PROFILE_SECTIONS}"
+    db.save_profile_section(section, content)
+    return "Saved."
 
 
 def main() -> None:

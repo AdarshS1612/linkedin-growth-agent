@@ -42,6 +42,17 @@ def cmd_web(_):
     web.main()
 
 
+def cmd_collect(_):
+    from . import collectors
+    collectors.collect()
+
+
+def cmd_problems(_):
+    for p in db.list_problems(with_evidence=False):
+        print(f"#{p['id']:<4} {str(p['opportunity_score'] or '-'):>3}  pain {p['pain'] or '?'}/5  "
+              f"{p['mentions']:>2} mentions  {p['status']:<10} {p['title']}")
+
+
 def cmd_auth(_):
     tok = li.login()
     print(f"Connected as {tok.get('name')} ({tok['person_urn']}).")
@@ -180,10 +191,12 @@ def main() -> None:
     sub.add_parser("status", help="connection + pipeline overview").set_defaults(f=cmd_status)
 
     r = sub.add_parser("run", help="run the agent")
-    r.add_argument("task", choices=["content", "leads", "insights"])
+    r.add_argument("task", choices=["content", "leads", "insights", "discover", "profile"])
     r.add_argument("--note", help="extra instructions, e.g. 'one post about our new launch'")
     r.set_defaults(f=cmd_run)
 
+    sub.add_parser("collect", help="fetch posts for Problem Radar (no AI)").set_defaults(f=cmd_collect)
+    sub.add_parser("problems", help="list ranked problems").set_defaults(f=cmd_problems)
     sub.add_parser("review", help="approve / edit / reject drafted posts").set_defaults(f=cmd_review)
     sub.add_parser("publish-due", help="publish approved posts whose time has come (cron this)") \
         .set_defaults(f=cmd_publish_due)

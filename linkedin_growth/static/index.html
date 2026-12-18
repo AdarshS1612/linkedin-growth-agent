@@ -71,6 +71,13 @@
   #toast.show { opacity: 1; }
   .steps li { margin: 6px 0; } .done { color: var(--ok); }
   a { color: var(--brand); }
+  .score { font-weight: 650; font-size: 18px; min-width: 44px; text-align: center; border-radius: 8px; padding: 2px 6px; background: var(--chip); }
+  .score.hi { color: var(--ok); } .score.mid { color: var(--warn); }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; margin: 10px 0; font-size: 13.5px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; white-space: pre-wrap; }
+  .ev { border-left: 3px solid var(--line); padding: 4px 10px; margin: 6px 0; font-size: 13px; }
+  .ev q { font-style: italic; } details summary { cursor: pointer; color: var(--muted); margin-top: 6px; }
+  .form { display: grid; gap: 8px; } .form .row input { flex: 1; min-width: 160px; }
 </style>
 </head>
 <body>
@@ -78,10 +85,12 @@
   <h1>LinkedIn Growth</h1>
   <nav id="nav">
     <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="problems">Problems</button>
     <button data-tab="posts">Posts</button>
     <button data-tab="outreach">Outreach</button>
     <button data-tab="leads">Leads</button>
     <button data-tab="agent">Agent</button>
+    <button data-tab="career">Career</button>
     <button data-tab="insights">Insights</button>
     <button data-tab="settings">Settings</button>
   </nav>
@@ -104,6 +113,43 @@
       <button class="b" onclick="go('outreach')">Today's outreach</button>
       <button class="b" onclick="runTask('insights')">Learn from stats</button>
     </div>
+    <h3>Discover and career</h3>
+    <div class="row">
+      <button class="b primary" onclick="runTask('discover')">Find problems to solve</button>
+      <button class="b" onclick="go('problems')">See ranked problems</button>
+      <button class="b" onclick="runTask('profile')">Write my recruiter-ready profile</button>
+    </div>
+  </section>
+
+  <!-- PROBLEMS -->
+  <section id="problems">
+    <div class="row"><h2>Problem Radar</h2><div class="spacer"></div>
+      <button class="b" onclick="toggleSignalForm()">+ Paste a post</button>
+      <button class="b" onclick="runTask('collect')">Collect posts</button>
+      <button class="b primary" onclick="runTask('discover')">Collect and analyse</button></div>
+    <p class="sub">Real problems people describe on Hacker News, Reddit, Stack Exchange, GitHub and posts you paste in, grouped and ranked by the agent with quotes as evidence. Search terms and sources live in Settings → <code>discovery</code>.</p>
+    <div class="card form" id="signalForm" hidden>
+      <b>Paste a post you found (LinkedIn, X, a forum, a call note…)</b>
+      <textarea id="sgText" rows="5" placeholder="Paste the post text"></textarea>
+      <div class="row"><input id="sgUrl" placeholder="Link (optional)"><input id="sgAuthor" placeholder="Author name (optional)">
+        <input id="sgAuthorUrl" placeholder="Author profile URL (optional)"><input id="sgWhere" placeholder="Where" value="LinkedIn"></div>
+      <div class="row"><span class="sub" style="margin:0">The agent analyses it on the next "Collect and analyse" run.</span><div class="spacer"></div>
+        <button class="b primary" onclick="addSignal()">Add</button></div>
+    </div>
+    <div class="tabs2" id="probFilter">
+      <button data-s="" class="active">All</button><button data-s="new">New</button>
+      <button data-s="validating">Validating</button><button data-s="pursuing">Pursuing</button>
+      <button data-s="dropped">Dropped</button>
+    </div>
+    <div class="posts" id="problemList"></div>
+  </section>
+
+  <!-- CAREER -->
+  <section id="career">
+    <div class="row"><h2>Career: be found by recruiters</h2><div class="spacer"></div>
+      <button class="b primary" onclick="runTask('profile')">Write / refresh my profile kit</button></div>
+    <p class="sub">LinkedIn's API can't edit your profile, so the agent writes everything here and you paste it in. Target roles, stack and highlights live in Settings → <code>career</code>. Replace any [PLACEHOLDERS] with real facts.</p>
+    <div class="posts" id="kit"></div>
   </section>
 
   <!-- POSTS -->
@@ -125,6 +171,8 @@
   <section id="outreach">
     <h2>Today's outreach</h2>
     <p class="sub">Open the profile, paste the note into a connection request, then mark it sent. You send each one yourself, which keeps your account safe.</p>
+    <div class="row" style="margin-bottom:12px"><span class="sub" style="margin:0">Type</span>
+      <select id="outType" onchange="loadOutreach()"><option value="">All types</option></select></div>
     <div class="posts" id="outreachList"></div>
   </section>
 
@@ -134,6 +182,8 @@
       <label class="b">Import CSV<input type="file" accept=".csv" hidden onchange="importCsv(this)"></label>
       <button class="b" onclick="addLead()">+ Add lead</button></div>
     <p class="sub">LinkedIn's Connections.csv export works as is, or use columns: name, title, company, location, profile_url, notes.</p>
+    <div class="row" style="margin-bottom:10px"><span class="sub" style="margin:0">Type</span>
+      <select id="leadType" onchange="loadLeads()"><option value="">All types</option></select></div>
     <div class="tabs2" id="leadFilter">
       <button data-s="" class="active">All</button><button data-s="new">New</button>
       <button data-s="scored">Qualified</button><button data-s="sent">Sent</button>
@@ -153,6 +203,10 @@
         <button class="b primary" onclick="runTask('content')">Run</button></div>
       <div class="card"><b>Leads</b><p class="sub" style="margin:4px 0 10px">Scores new leads against your ICP and writes connection notes and follow-ups.</p>
         <button class="b primary" onclick="runTask('leads')">Run</button></div>
+      <div class="card"><b>Discover</b><p class="sub" style="margin:4px 0 10px">Collects posts from your sources, then finds, groups and ranks real problems, and saves people worth interviewing as leads.</p>
+        <button class="b primary" onclick="runTask('discover')">Run</button></div>
+      <div class="card"><b>Profile</b><p class="sub" style="margin:4px 0 10px">Writes a recruiter-ready LinkedIn headline, About, experience, skills and settings for your target roles.</p>
+        <button class="b primary" onclick="runTask('profile')">Run</button></div>
       <div class="card"><b>Insights</b><p class="sub" style="margin:4px 0 10px">Studies post stats and saves what works.</p>
         <button class="b primary" onclick="runTask('insights')">Run</button></div>
     </div>
@@ -228,6 +282,7 @@ function go(tab) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === tab));
   ({ overview: loadStatus, posts: loadPosts, outreach: loadOutreach, leads: loadLeads,
+     problems: loadProblems, career: loadKit,
      insights: loadInsights, settings: loadSettings, agent: () => {} })[tab]();
   history.replaceState(null, "", "#" + tab);
 }
@@ -248,6 +303,7 @@ async function loadStatus() {
     ["Drafts to review", n(s.posts, "draft")], ["Scheduled", n(s.posts, "approved")],
     ["Published", n(s.posts, "published")], ["New leads", n(s.leads, "new")],
     ["Qualified, not contacted", n(s.leads, "scored")], ["Conversations", n(s.leads, "replied") + n(s.leads, "meeting")],
+    ["Problems found", s.problems || 0], ["Posts to analyse", n(s.signals || {}, "new")],
   ].map(([l, v]) => `<div class="card stat"><div class="n">${v}</div><div class="l">${l}</div></div>`).join("");
   const step = (done, html) => `<li class="${done ? "done" : ""}">${done ? "✓ " : ""}${html}</li>`;
   const cfgDone = s.profile_name && s.profile_name !== "Your Name";
@@ -318,13 +374,13 @@ const newPost = () => safely(async () => {
 
 // ── outreach ──────────────────────────────
 async function loadOutreach() {
-  const list = await api("/api/leads?status=scored&min_score=60&limit=15");
+  const list = await api("/api/leads?status=scored&min_score=60&limit=15&type=" + $("#outType").value);
   $("#outreachList").innerHTML = list.length ? list.map(l => `<div class="card" id="o${l.id}">
-    <div class="row"><b>${esc(l.name)}</b><span class="chip">score ${l.score}</span>
+    <div class="row"><b>${esc(l.name)}</b><span class="chip">${esc(l.type || "customer")}</span><span class="chip">score ${l.score}</span>
       <span class="sub" style="margin:0">${esc(l.title || "")} ${l.company ? "@ " + esc(l.company) : ""}</span>
       <div class="spacer"></div>${l.profile_url ? `<a href="${esc(l.profile_url)}" target="_blank" rel="noopener">Open profile ↗</a>` : ""}</div>
-    <div class="why">${esc(l.score_reason || "")}</div>
-    <div class="row"><b>Connection note</b><button class="b" onclick="copy(this)" data-t="${esc(l.outreach_note)}">Copy</button></div>
+    <div class="why">${esc(l.score_reason || "")}${l.source_url ? ` · <a href="${esc(l.source_url)}" target="_blank" rel="noopener">their post ↗</a>` : ""}</div>
+    <div class="row"><b>First message</b><button class="b" onclick="copy(this)" data-t="${esc(l.outreach_note)}">Copy</button></div>
     <div class="copy">${esc(l.outreach_note || "(none)")}</div>
     <div class="row"><b>Follow-up after they accept</b><button class="b" onclick="copy(this)" data-t="${esc(l.followup_msg)}">Copy</button></div>
     <div class="copy">${esc(l.followup_msg || "(none)")}</div>
@@ -340,12 +396,16 @@ const leadStatusSet = (id, status, fromOutreach) => safely(async () => {
 
 // ── leads ─────────────────────────────────
 const STAGES = ["new", "scored", "sent", "accepted", "replied", "meeting", "won", "skipped"];
+const TYPES = ["customer", "design-partner", "investor", "mentor", "recruiter", "community"];
+TYPES.forEach(t => ["#leadType", "#outType"].forEach(sel => $(sel).insertAdjacentHTML("beforeend", `<option>${t}</option>`)));
+const leadTypeSet = (id, type) => safely(async () => { await patch(`/api/leads/${id}`, { type }); toast("Type updated"); });
 async function loadLeads() {
-  const list = await api("/api/leads?status=" + leadStatus);
-  $("#leadTable").innerHTML = list.length ? `<table><tr><th>Name</th><th>Role</th><th class="num">Score</th><th>Why</th><th>Stage</th></tr>
+  const list = await api("/api/leads?status=" + leadStatus + "&type=" + $("#leadType").value);
+  $("#leadTable").innerHTML = list.length ? `<table><tr><th>Name</th><th>Role</th><th>Type</th><th class="num">Score</th><th>Why</th><th>Stage</th></tr>
     ${list.map(l => `<tr><td>${l.profile_url ? `<a href="${esc(l.profile_url)}" target="_blank" rel="noopener">${esc(l.name)}</a>` : esc(l.name)}</td>
       <td>${esc(l.title || "")}<br><span class="sub">${esc(l.company || "")} ${esc(l.location || "")}</span></td>
-      <td class="num">${l.score ?? "–"}</td><td class="sub">${esc(l.score_reason || "")}</td>
+      <td><select onchange="leadTypeSet(${l.id}, this.value)">${TYPES.map(t => `<option ${t === (l.type || "customer") ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td class="num">${l.score ?? "–"}</td><td class="sub">${esc(l.score_reason || "")}${l.source_url ? ` <a href="${esc(l.source_url)}" target="_blank" rel="noopener">post ↗</a>` : ""}</td>
       <td><select onchange="leadStatusSet(${l.id}, this.value)">${STAGES.map(s =>
         `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`
     : `<div class="card empty">No leads yet. Import a CSV to start.</div>`;
@@ -356,10 +416,59 @@ const importCsv = input => safely(async () => {
   toast(`Imported ${r.added} leads (${r.skipped} skipped)`); loadLeads(); });
 const addLead = () => safely(async () => {
   const name = prompt("Name"); if (!name) return;
+  const type = (prompt("Type: " + TYPES.join(", "), "customer") || "customer").trim();
   const title = prompt("Title (optional)") || null, company = prompt("Company (optional)") || null;
   const profile_url = prompt("LinkedIn profile URL (optional)") || null;
   const notes = prompt("Notes, e.g. 'commented on my post about X' (optional)") || null;
-  await post("/api/leads", { name, title, company, profile_url, notes }); toast("Lead added"); loadLeads(); });
+  await post("/api/leads", { name, title, company, profile_url, notes, type: TYPES.includes(type) ? type : "customer" });
+  toast("Lead added"); loadLeads(); });
+
+// ── problems ──────────────────────────────
+let probStatus = "";
+$("#probFilter").onclick = e => { if (e.target.dataset.s === undefined) return; probStatus = e.target.dataset.s;
+  [...$("#probFilter").children].forEach(b => b.classList.toggle("active", b === e.target)); loadProblems(); };
+async function loadProblems() {
+  const list = await api("/api/problems?status=" + probStatus);
+  const cls = n => n >= 70 ? "hi" : n >= 40 ? "mid" : "";
+  $("#problemList").innerHTML = list.length ? list.map(p => `<div class="card">
+    <div class="row"><div class="score ${cls(p.opportunity_score)}" title="Opportunity score">${p.opportunity_score ?? "–"}</div>
+      <b style="font-size:15px">${esc(p.title)}</b><div class="spacer"></div>
+      <span class="chip">pain ${p.pain ?? "?"}/5</span><span class="chip">${p.mentions} mention${p.mentions === 1 ? "" : "s"}</span>
+      <select onchange="probStatusSet(${p.id}, this.value)">${["new", "validating", "pursuing", "dropped"].map(s =>
+        `<option ${s === p.status ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    <dl class="kv"><dt>What's wrong</dt><dd>${esc(p.summary)}</dd><dt>Who has it</dt><dd>${esc(p.who_has_it)}</dd>
+      <dt>Would they pay?</dt><dd>${esc(p.willingness_to_pay)}</dd><dt>Today they use</dt><dd>${esc(p.existing_tools)}</dd>
+      <dt>Validate it</dt><dd>${esc(p.validation_plan)}</dd></dl>
+    <details><summary>Evidence (${p.evidence.length})</summary>${p.evidence.map(e => `<div class="ev">
+      <span class="chip">${esc(e.source)}</span> <span class="sub">${esc(e.community || "")}${e.engagement ? " · " + e.engagement + " engagement" : ""}</span><br>
+      ${e.quote ? `<q>${esc(e.quote)}</q><br>` : ""}
+      ${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title || "source")} ↗</a>` : esc(e.title || "")}
+      ${e.author ? ` · by ${e.author_url ? `<a href="${esc(e.author_url)}" target="_blank" rel="noopener">${esc(e.author)}</a>` : esc(e.author)}` : ""}
+    </div>`).join("")}</details></div>`).join("")
+    : `<div class="card empty">No problems yet. Click <b>Collect and analyse</b>, or paste posts you've found.</div>`;
+}
+const probStatusSet = (id, status) => safely(async () => { await patch(`/api/problems/${id}`, { status }); toast("Updated"); });
+function toggleSignalForm() { $("#signalForm").hidden = !$("#signalForm").hidden; if (!$("#signalForm").hidden) $("#sgText").focus(); }
+const addSignal = () => safely(async () => {
+  await post("/api/signals", { text: $("#sgText").value, url: $("#sgUrl").value || null, author: $("#sgAuthor").value || null,
+    author_url: $("#sgAuthorUrl").value || null, where: $("#sgWhere").value || "manual" });
+  ["#sgText", "#sgUrl", "#sgAuthor", "#sgAuthorUrl"].forEach(x => $(x).value = ""); toast("Added: analysed on the next run"); loadStatus(); });
+
+// ── career ────────────────────────────────
+const KIT = [["headline", "Headline", 220], ["about", "About", 2600], ["experience", "Experience bullets"],
+  ["skills", "Skills"], ["featured", "Featured section"], ["settings", "Profile settings checklist"], ["outreach", "Recruiter outreach and post ideas"]];
+async function loadKit() {
+  const kit = await api("/api/profile-kit");
+  if (!Object.keys(kit).length) { $("#kit").innerHTML = `<div class="card empty">No profile kit yet. Fill in <code>career</code> in <a href="#" onclick="go('settings')">Settings</a>, then click <b>Write / refresh my profile kit</b>.</div>`; return; }
+  $("#kit").innerHTML = KIT.filter(([k]) => kit[k]).map(([k, label, max]) => `<div class="card">
+    <div class="row"><b>${label}</b>${max ? `<span class="chip">LinkedIn limit ${max} chars</span>` : ""}<div class="spacer"></div>
+      <span class="sub" style="margin:0">${fmt(kit[k].updated_at)}</span>
+      <button class="b" onclick="navigator.clipboard.writeText($('#k_${k}').value); toast('Copied')">Copy</button>
+      <button class="b" onclick="saveKit('${k}')">Save</button></div>
+    <textarea class="post" id="k_${k}" style="margin-top:8px;min-height:${k === "headline" ? 110 : 220}px">${esc(kit[k].content)}</textarea>
+    ${/\[[A-Z][^\]]*\]/.test(kit[k].content) ? `<div class="warn">⚠ replace the [PLACEHOLDERS] with real facts</div>` : ""}</div>`).join("");
+}
+const saveKit = k => safely(async () => { await api(`/api/profile-kit/${k}`, { method: "PUT", body: JSON.stringify({ content: $("#k_" + k).value }) }); toast("Saved"); });
 
 // ── agent ─────────────────────────────────
 const runTask = task => safely(async () => {
@@ -373,7 +482,7 @@ async function pollRun() {
   el.textContent = `[${r.task}] ${r.status}${r.note ? " · " + r.note : ""}\n\n` + r.log.join("\n");
   if (atBottom) el.scrollTop = el.scrollHeight;
   if (r.status === "running") setTimeout(pollRun, 1500);
-  else { currentRun = null; toast(`Agent ${r.task} ${r.status === "done" ? "finished" : "failed"}`); loadStatus(); }
+  else { currentRun = null; toast(`${r.task === "collect" ? "Collection" : "Agent " + r.task} ${r.status === "done" ? "finished" : "failed"}`); loadStatus(); }
 }
 
 // ── insights ──────────────────────────────
