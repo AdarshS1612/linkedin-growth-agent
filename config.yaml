@@ -1,0 +1,62 @@
+# ─────────────────────────────────────────────────────────────
+#  Everything the agent knows about you and your goals.
+#  Edit freely — the agent re-reads this on every run.
+# ─────────────────────────────────────────────────────────────
+
+profile:
+  name: "Your Name"
+  headline: "What you do, for whom"
+  expertise:
+    - "Area of expertise 1"
+    - "Area of expertise 2"
+  # How your posts should sound. Be specific.
+  voice: >
+    Practical, first-person, no corporate fluff. Short paragraphs.
+    Shares real lessons from hands-on work. Light humour is fine.
+    Never uses more than 3 hashtags. No emoji walls.
+  # Paste 1-3 of your best past posts so the agent can match your style.
+  example_posts: []
+
+goals:
+  # What "success" means for you — the agent optimises towards this.
+  primary: "Generate inbound leads from my ICP"
+  secondary:
+    - "Grow followers in my niche"
+    - "Be seen as an expert in <topic>"
+
+# Ideal Customer Profile — who you want as leads. Fully configurable.
+icp:
+  description: "Who you want to reach, in one or two sentences."
+  titles: ["CTO", "VP Engineering", "Head of IT"]
+  industries: ["Telecom", "SaaS"]
+  company_size: "50-5000 employees"
+  regions: ["India", "Middle East", "Europe"]
+  pain_points:
+    - "Pain point your offer solves #1"
+    - "Pain point your offer solves #2"
+  disqualifiers:
+    - "Students"
+    - "Recruiters (unless hiring goal)"
+  offer: "What you want leads to do next (book a call, try a demo, hire you...)"
+
+content:
+  pillars:            # recurring themes; the agent rotates through them
+    - "Lessons from real projects"
+    - "Industry trends and opinions"
+    - "How-to / tactical tips"
+    - "Behind the scenes / personal story"
+  posts_per_week: 3
+  posting_days: ["Tue", "Wed", "Thu"]
+  posting_time: "09:00"        # local time
+  timezone: "Asia/Kolkata"
+  max_hashtags: 3
+  avoid_topics: ["politics", "religion", "confidential client details"]
+
+outreach:
+  daily_connection_limit: 15   # you send these manually; keep it human
+  note_max_chars: 280          # LinkedIn connection-note limit is ~300
+
+agent:
+  model: "claude-opus-5-5"
+  effort: "high"               # low | medium | high | xhigh | max
+  allow_web_search: true       # lets the agent look up trends/news for posts
