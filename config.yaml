@@ -5,10 +5,11 @@
 
 profile:
   name: "Your Name"
-  headline: "What you do, for whom"
+  headline: "Software engineer who loves solving problems and building products"
   expertise:
-    - "Area of expertise 1"
-    - "Area of expertise 2"
+    - "Software engineering"
+    - "Building products end to end"
+    - "[Add your strongest areas from your LinkedIn profile]"
   # How your posts should sound. Be specific.
   voice: >
     Practical, first-person, no corporate fluff. Short paragraphs.
@@ -19,16 +20,18 @@ profile:
 
 goals:
   # What "success" means for you — the agent optimises towards this.
-  primary: "Generate inbound leads from my ICP"
+  primary: "Find a real problem worth building a product around, and the people who'll use and back it"
   secondary:
-    - "Grow followers in my niche"
-    - "Be seen as an expert in <topic>"
+    - "Become an entrepreneur: customers, design partners, mentors, investors"
+    - "Be found by recruiters and founders for full stack + AI roles"
+    - "Grow a following of builders and potential users"
 
 # Ideal Customer Profile — who you want as leads. Fully configurable.
 icp:
+  # Fill this in once Problem Radar shows you which problem and buyer to go after.
   description: "Who you want to reach, in one or two sentences."
-  titles: ["CTO", "VP Engineering", "Head of IT"]
-  industries: ["Telecom", "SaaS"]
+  titles: ["Founder", "CTO", "Head of Operations"]   # example: edit
+  industries: ["[Decide after Problem Radar]"]
   company_size: "50-5000 employees"
   regions: ["India", "Middle East", "Europe"]
   pain_points:

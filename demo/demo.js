@@ -2,7 +2,7 @@
  * Intercepts the dashboard's /api/* calls and answers them from sample data kept
  * in localStorage. Nothing is sent anywhere: no LinkedIn, no Claude. */
 (() => {
-  const KEY = "lg-demo-v2";
+  const KEY = "lg-demo-v3";
   const H = 3600e3, D = 24 * H, now = Date.now();
   const iso = t => new Date(t).toISOString().replace(/\.\d{3}Z$/, "+00:00");
   // Next weekday slot at 09:00 IST (03:30 UTC), n slots ahead
@@ -11,24 +11,24 @@
 
   const CONFIG = `profile:
   name: "Demo User"
-  headline: "Helping telecom operators ship faster with AI"
-  expertise: ["BSS/OSS", "AI agents", "Platform engineering"]
+  headline: "Software engineer who builds products people use"
+  expertise: ["Full stack development", "AI agents", "Product building"]
   voice: >
     Practical, first-person, no corporate fluff. Short paragraphs.
     Shares real lessons from hands-on work.
 
 goals:
-  primary: "Generate inbound leads from my ICP"
+  primary: "Find a problem worth building for, and the people to build it with"
 
 icp:
-  titles: ["CTO", "VP Engineering", "Head of IT"]
-  industries: ["Telecom", "SaaS"]
-  regions: ["India", "Middle East", "Europe"]
-  pain_points: ["Slow product launches", "Legacy billing stacks"]
-  offer: "Book a 20-minute discovery call"
+  titles: ["Founder", "Agency owner", "Head of Operations"]
+  industries: ["Agencies", "SMBs", "SaaS"]
+  regions: ["India", "Global"]
+  pain_points: ["Manual work between tools", "Data scattered across apps"]
+  offer: "15-minute chat about your workflow"
 
 content:
-  pillars: ["Lessons from real projects", "Industry trends", "How-to tips", "Behind the scenes"]
+  pillars: ["Building in public", "Problems I'm exploring", "How-to tips", "Lessons from shipping"]
   posts_per_week: 3
   posting_days: ["Tue", "Wed", "Thu"]
   posting_time: "09:00"
@@ -40,12 +40,12 @@ content:
     autopublish: { enabled: true, last_check: iso(now - 4 * 60e3), last_results: [] },
     config: CONFIG,
     posts: [
-      { id: 1, status: "draft", pillar: "Lessons from real projects", hook_type: "story", scheduled_for: slot(0),
-        text: "We cut a telecom product launch from 9 months to 6 weeks.\n\nNot with a new platform. With three boring changes:\n\n1. One catalogue instead of four\n2. Pricing rules owned by product, not IT\n3. A test harness that billing actually trusted\n\nThe hardest part wasn't technical. It was getting [TEAM NAME] to delete their spreadsheet.\n\nWhat's the one spreadsheet your launches depend on?\n\n#Telecom #BSS",
-        rationale: "Story hook with a concrete number; speaks directly to the ICP's 'slow launches' pain." },
-      { id: 2, status: "draft", pillar: "Industry trends", hook_type: "contrarian", scheduled_for: slot(1),
-        text: "Unpopular opinion: most operators don't need a new billing system.\n\nThey need to stop customising the one they have.\n\nEvery customisation is a tax on every future upgrade. After 10 years, you're paying the tax on everything.\n\nBefore your next RFP, count your customisations. Then ask which ones still earn their keep.\n\n#Telecom #DigitalTransformation",
-        rationale: "Contrarian take that invites debate from CTOs and drives comments." },
+      { id: 1, status: "draft", pillar: "Building in public", hook_type: "story", scheduled_for: slot(0),
+        text: "I read 300 posts where people complained about their tools.\n\nNot to build something. To find out what's actually worth building.\n\nThe pattern that kept coming up: small teams paying people to copy data between apps.\n\nOne agency owner pays [AMOUNT] a month for exactly that.\n\nThis week I'm talking to 5 of them before I write a single line of code.\n\nWhat's the most annoying copy-paste job in your week?\n\n#BuildInPublic #Startups",
+        rationale: "Building-in-public story; invites people with the problem to self-identify in the comments." },
+      { id: 2, status: "draft", pillar: "Problems I'm exploring", hook_type: "contrarian", scheduled_for: slot(1),
+        text: "Unpopular opinion: most side projects fail before the first line of code.\n\nThey fail at \"what should I build?\"\n\nSo I built a tool that reads Hacker News, Reddit and GitHub for people describing real problems, and ranks them by how much it hurts and whether anyone would pay.\n\nThe top problem this week surprised me.\n\nWant me to share the list?\n\n#Entrepreneurship #AI",
+        rationale: "Contrarian hook plus an offer to share the list drives comments and DMs from builders." },
       { id: 3, status: "approved", pillar: "How-to tips", hook_type: "how-to", scheduled_for: slot(2),
         text: "How to tell if your AI pilot will survive production, in 4 questions:\n\n→ Who gets paged when it's wrong?\n→ What does it cost per 1,000 requests?\n→ Can a human override it in under a minute?\n→ What data does it see that it shouldn't?\n\nIf you can't answer all four, it's still a demo.\n\n#AI #Engineering",
         rationale: "Practical checklist; saves and reposts tend to be high for how-to posts." },
@@ -54,7 +54,7 @@ content:
       { id: 5, status: "published", pillar: "Lessons from real projects", hook_type: "number", published_at: iso(now - 13 * D), linkedin_urn: "",
         text: "3 things I'd do differently on our last platform migration:\n\n1. Migrate the boring customers first\n2. Freeze the catalogue for 30 days\n3. Publish a daily status page, even when nothing happened" },
       { id: 6, status: "rejected", pillar: "Industry trends", hook_type: "question", scheduled_for: null, feedback: "Too generic, needs a real example",
-        text: "Is AI going to replace telecom engineers? Let's discuss." },
+        text: "Is AI going to replace software engineers? Let's discuss." },
     ],
     stats: { 4: { impressions: 8420, reactions: 212, comments: 47, reposts: 9, profile_views: 63, new_followers: 41 },
              5: { impressions: 3110, reactions: 74, comments: 12, reposts: 3, profile_views: 21, new_followers: 9 } },
@@ -97,18 +97,18 @@ content:
       { id: 2, created_at: iso(now - 2 * D), text: "Posts ending with a specific experience question got 4x more comments than ones without." },
     ],
     leads: [
-      { id: 1, type: "customer", name: "Priya Nair", title: "CTO", company: "Nimbus Telecom", location: "Bengaluru", profile_url: "https://www.linkedin.com/in/example-1",
-        status: "scored", score: 92, score_reason: "CTO at a mid-size operator in India; matches title, industry and region.",
-        outreach_note: "Hi Priya, I saw Nimbus is rolling out 5G home broadband. I've been writing about cutting launch times for exactly that kind of product and would love to connect.",
-        followup_msg: "Thanks for connecting, Priya! Curious: what's the slowest step today between a new plan idea and it being live in billing?" },
-      { id: 2, name: "Omar Haddad", title: "VP Engineering", company: "Gulfline", location: "Dubai", profile_url: "https://www.linkedin.com/in/example-2",
-        status: "scored", score: 81, score_reason: "VP Eng at a Middle East operator; strong title and region fit.",
-        outreach_note: "Hi Omar, your post on legacy BSS upgrades hit home; we went through the same thing last year. Would be great to connect.",
-        followup_msg: "Appreciate the connect, Omar. How many billing customisations are you carrying today, roughly?" },
-      { id: 3, name: "Sara Lind", title: "Head of IT", company: "Nordtel", location: "Stockholm", profile_url: "https://www.linkedin.com/in/example-3",
-        status: "scored", score: 68, score_reason: "Head of IT at a European operator; smaller company than ideal.",
-        outreach_note: "Hi Sara, I enjoy following Nordtel's move to cloud billing and share notes on similar migrations. Happy to connect!",
-        followup_msg: "Thanks Sara! What's been the biggest surprise in the cloud move so far?" },
+      { id: 1, type: "customer", name: "Priya Nair", title: "Founder", company: "Brightpixel Agency", location: "Bengaluru", profile_url: "https://www.linkedin.com/in/example-1",
+        status: "scored", score: 92, score_reason: "Runs a 20-person agency; posted about syncing client data by hand, which is problem #1.",
+        outreach_note: "Hi Priya, your post about moving client data between tools stuck with me. I'm researching exactly that problem (not selling anything) and would love to connect.",
+        followup_msg: "Thanks for connecting, Priya! Would you be up for a 15-minute chat about how your team handles it today?" },
+      { id: 2, name: "Omar Haddad", title: "Head of Operations", company: "Shiplane", location: "Dubai", profile_url: "https://www.linkedin.com/in/example-2",
+        status: "scored", score: 81, score_reason: "Ops lead at a growing startup; complained about SaaS seat waste (problem #2).",
+        outreach_note: "Hi Omar, saw your comment about paying for seats nobody uses. I'm digging into that problem and would value your take. Happy to connect!",
+        followup_msg: "Appreciate the connect, Omar. Roughly how many tools does your team pay for today?" },
+      { id: 3, name: "Sara Lind", type: "mentor", title: "Second-time founder", company: "Formly (acquired)", location: "Stockholm", profile_url: "https://www.linkedin.com/in/example-3",
+        status: "scored", score: 68, score_reason: "Built and sold a B2B SaaS; writes about customer discovery.",
+        outreach_note: "Hi Sara, your post on doing 50 customer interviews before building changed how I'm approaching my first product. Would love to connect.",
+        followup_msg: "Thanks Sara! One question if you have a minute: how did you know when you'd heard enough to start building?" },
       { id: 9, type: "investor", name: "Meera Kapoor", title: "Partner", company: "Example Seed Fund", location: "Bengaluru", profile_url: "https://www.linkedin.com/in/example-9",
         status: "scored", score: 72, score_reason: "Invests in pre-seed B2B SaaS in India; fits once there's a validated problem.",
         outreach_note: "Hi Meera, I'm validating a sync tool for agencies (8 interviews so far, 3 asked for early access). Would value 10 minutes of your view on the market.",
@@ -117,10 +117,10 @@ content:
         status: "scored", score: 80, score_reason: "Recruits full stack + AI engineers at an AI-native startup.",
         outreach_note: "Hi Karan, I'm a full stack engineer building AI-native products (Claude agents, MCP, React/Python). Open to roles like the ones you hire for; happy to connect.",
         followup_msg: "Thanks Karan! Here's a 2-minute demo of an agent I built end to end: <repo link>. Open to remote/hybrid full stack + AI roles." },
-      { id: 4, name: "Arjun Mehta", title: "Director, Platform", company: "SkyFiber", location: "Pune", status: "sent", score: 77, score_reason: "Platform director at an ISP." },
+      { id: 4, name: "Arjun Mehta", title: "Founder", company: "Kitebase", location: "Pune", status: "sent", score: 77, score_reason: "Early-stage founder with the same problem." },
       { id: 5, name: "Lena Brooks", title: "CTO", company: "CloudCart (SaaS)", location: "London", status: "replied", score: 85, score_reason: "SaaS CTO, strong fit." },
-      { id: 6, name: "Rahul Verma", title: "VP Technology", company: "Bharat Net", location: "Delhi", status: "meeting", score: 90, score_reason: "Perfect ICP fit." },
-      { id: 7, name: "Neha Joshi", title: "Engineering Manager", company: "TelcoWorks", location: "Mumbai", profile_url: "https://www.linkedin.com/in/example-7", status: "new" },
+      { id: 6, type: "design-partner", name: "Rahul Verma", title: "Agency owner", company: "Northwind Studio", location: "Delhi", status: "meeting", score: 90, score_reason: "Agency owner, wants to be a design partner." },
+      { id: 7, name: "Neha Joshi", title: "Operations Manager", company: "Craftline Agency", location: "Mumbai", profile_url: "https://www.linkedin.com/in/example-7", status: "new" },
       { id: 8, name: "Tom Becker", title: "Student", company: "TU Berlin", location: "Berlin", status: "new" },
     ],
   });
@@ -145,16 +145,16 @@ content:
       "Queued 3 drafts for next week. Review them in the Posts tab."],
       done: () => [
         ["The best architecture decision I made last year was saying no.\n\nA vendor offered us a \"complete platform\". We picked three small tools instead.\n\nTwelve months later, we've swapped one of them twice, and nobody noticed.\n\nWhat's a \"no\" you're glad you said?", "Behind the scenes", "story"],
-        ["5 signals your billing stack is slowing your product team:\n\n→ New plans need a change request\n→ Testing a price change takes a week\n→ Finance keeps a shadow spreadsheet\n→ Nobody knows every discount rule\n→ Launch dates slip \"because billing\"\n\nTwo or more? Let's talk.", "How-to tips", "number"],
-        ["Everyone's talking about AI agents in telecom.\n\nHere's what I've actually seen work in production: [YOUR EXAMPLE].\n\nThe pattern is always the same: narrow job, human approval, clear rollback.", "Industry trends", "observation"],
+        ["5 questions I ask before building anything:\n\n→ Who has this problem, by name?\n→ How do they solve it today?\n→ What does that cost them?\n→ Have they tried to fix it?\n→ Would they pay me before it exists?\n\nIf I can't answer 3, I don't build.", "How-to tips", "number"],
+        ["Everyone's talking about AI agents.\n\nHere's the one I actually use every day: [YOUR EXAMPLE].\n\nThe pattern that works: narrow job, human approval, clear undo.", "Lessons from shipping", "observation"],
       ].forEach(([text, pillar, hook_type], i) => S.posts.push({ id: S.nextPost++, status: "draft", text, pillar, hook_type,
         scheduled_for: slot(3 + i), rationale: "Generated by the demo agent." })) }),
-    leads: () => ({ lines: ["  → list_leads", "Neha Joshi: Engineering Manager at a telecom; manager-level, partial fit → 64", "  → update_lead",
+    leads: () => ({ lines: ["  → list_leads", "Neha Joshi: ops manager at an agency with the sync problem → 64", "  → update_lead",
       "Tom Becker: Student, matches a disqualifier → skip", "  → update_lead", "  → list_leads", "No new leads left. 1 qualified, 1 skipped. Contact Neha from the Outreach tab."],
       done: () => S.leads.forEach(l => { if (l.status !== "new") return;
         if (/student/i.test(l.title)) Object.assign(l, { status: "skipped", score: 5, score_reason: "Student: disqualifier." });
-        else Object.assign(l, { status: "scored", score: 64, score_reason: "Telecom engineering manager; partial title fit.",
-          outreach_note: `Hi ${l.name.split(" ")[0]}, I liked your recent post on network automation. I write about shipping telecom products faster and would love to connect.`,
+        else Object.assign(l, { status: "scored", score: 64, score_reason: "Agency ops manager; has problem #1 but isn't the buyer.",
+          outreach_note: `Hi ${l.name.split(" ")[0]}, I liked your post about juggling client tools. I'm researching that exact problem and would love to connect.`,
           followup_msg: "Thanks for connecting! What's your team's biggest bottleneck right now?" }); }) }),
     collect: () => ({ lines: ["  Hacker News: 6 new posts", "  Reddit: 9 new posts", "  Stack Exchange: 3 new posts", "  GitHub: 4 new posts",
       "Collected 22 new posts. 36 waiting for analysis."], done: () => { S.signalsNew += 22; } }),
