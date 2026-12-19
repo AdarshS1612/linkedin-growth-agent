@@ -98,6 +98,6 @@ career:
   core_stack: ["TypeScript", "React", "Node.js", "Python", "FastAPI", "PostgreSQL", "SQLite",
                "Claude API", "MCP", "LLM agents", "REST APIs", "Docker"]
   highlights:                # real achievements; the agent will never invent these
-    - "Built an open-source LinkedIn growth agent: Claude agent + MCP server + FastAPI dashboard (github.com/AdarshS1612/linkedin-growth-agent)"
+    - "Built OpScout, an open-source AI agent for finding product opportunities: Claude agent + MCP server + FastAPI dashboard (github.com/AdarshS1612/opscout)"
     - "[Add your work experience highlights with numbers]"
   current_role: "[Your current title and company]"

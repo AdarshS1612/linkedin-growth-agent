@@ -2,7 +2,7 @@
 
 Use it from Claude Code / Claude Desktop to manage LinkedIn conversationally:
   "draft 3 posts about X for next week", "show my lead pipeline",
-  "publish post 12" (only works after you approved it with `lg review`).
+  "publish post 12" (only works after you approved it with `opscout review`).
 
 Safety model: Claude can draft, queue, score and analyse freely, but can only
 publish posts that YOU approved. There is no tool to approve, DM or connect.
@@ -16,7 +16,7 @@ from mcp.server.mcpserver import MCPServer
 from . import db, linkedin_api as li, services
 from .config import load_config
 
-mcp = MCPServer("linkedin")
+mcp = MCPServer("opscout")
 
 
 def _j(x) -> str:

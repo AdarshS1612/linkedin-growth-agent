@@ -21,7 +21,7 @@ import httpx
 from . import db
 from .config import load_config
 
-UA = "linkedin-growth-problem-radar/0.1 (personal research)"
+UA = "opscout-problem-radar/0.1 (personal research)"
 Log = Callable[[str], None]
 
 

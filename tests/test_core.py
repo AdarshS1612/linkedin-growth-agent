@@ -3,7 +3,7 @@ import pytest
 
 
 def test_post_text_is_escaped_for_linkedin():
-    from linkedin_growth.linkedin_api import format_commentary
+    from opscout.linkedin_api import format_commentary
     out = format_commentary("Lessons (part 1) #DevOps, mail me@x.com")
     assert r"\(part 1\)" in out                 # unescaped "(" silently truncates posts
     assert "{hashtag|\\#|DevOps}" in out        # hashtags become real hashtags
@@ -11,14 +11,14 @@ def test_post_text_is_escaped_for_linkedin():
 
 
 def test_only_approved_posts_can_be_published():
-    from linkedin_growth import db, services
+    from opscout import db, services
     pid = db.add_post("hello")
     with pytest.raises(PermissionError):
         services.publish(pid)
 
 
 def test_lead_import_handles_linkedin_export_and_dedupes(tmp_path):
-    from linkedin_growth import db
+    from opscout import db
     csv = tmp_path / "Connections.csv"
     csv.write_text("Notes:\n\"export notes\"\n\nFirst Name,Last Name,URL,Company,Position\n"
                    "Asha,Rao,https://linkedin.com/in/asha,Acme,CTO\n"
@@ -29,7 +29,7 @@ def test_lead_import_handles_linkedin_export_and_dedupes(tmp_path):
 
 
 def test_lead_types():
-    from linkedin_growth import db
+    from opscout import db
     db.add_lead("Investor", type="investor")
     db.add_lead("Unknown type falls back", type="nonsense")
     assert [l["name"] for l in db.list_leads(type="investor")] == ["Investor"]
@@ -37,7 +37,7 @@ def test_lead_types():
 
 
 def test_problem_with_evidence():
-    from linkedin_growth import db
+    from opscout import db
     sid = db.add_signal("hackernews", "https://news.ycombinator.com/item?id=1", "t", "we do this by hand")
     assert db.add_signal("hackernews", "https://news.ycombinator.com/item?id=1", "t", "dup") is None
     pid = db.add_problem("Manual work", pain=4, opportunity_score=70)
@@ -55,14 +55,14 @@ def test_old_database_is_migrated(isolated_data):
                  " score_reason TEXT, outreach_note TEXT, followup_msg TEXT,"
                  " status TEXT NOT NULL DEFAULT 'new', updated_at TEXT NOT NULL, created_at TEXT NOT NULL)")
     conn.commit(); conn.close()
-    from linkedin_growth import db
+    from opscout import db
     db.add_lead("After migration", type="mentor", source_url="https://x")
     assert db.list_leads()[0]["type"] == "mentor"
 
 
 def test_agent_tools_and_prompts_build():
-    from linkedin_growth import agent
-    from linkedin_growth.config import load_config
+    from opscout import agent
+    from opscout.config import load_config
     cfg = load_config()
     for task in agent.TASKS:
         assert agent.TASKS[task](cfg)
@@ -76,7 +76,7 @@ def test_agent_tools_and_prompts_build():
 
 def test_posting_slots_respect_config():
     from datetime import datetime
-    from linkedin_growth import agent
+    from opscout import agent
     cfg = {"content": {"timezone": "UTC", "posting_time": "09:00", "posting_days": ["Mon"], "posts_per_week": 2}}
     slots = agent.posting_slots(cfg)
     assert len(slots) == 2

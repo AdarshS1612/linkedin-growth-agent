@@ -75,15 +75,15 @@ def cmd_run(a):
     from . import agent  # imported lazily so other commands work without the API set up
     agent.run(a.task, a.note or "")
     if a.task == "content":
-        print("\nNext: review drafts with  lg review")
+        print("\nNext: review drafts with  opscout review")
     elif a.task == "leads":
-        print("\nNext: work through outreach with  lg outreach")
+        print("\nNext: work through outreach with  opscout outreach")
 
 
 def cmd_review(_):
     drafts = db.list_posts("draft")
     if not drafts:
-        print("No drafts waiting. Generate some with: lg run content")
+        print("No drafts waiting. Generate some with: opscout run content")
         return
     for p in drafts:
         while True:
@@ -96,7 +96,7 @@ def cmd_review(_):
             choice = input("\n[a]pprove  [e]dit  [r]eject  [t]ime  [s]kip  [q]uit > ").strip().lower()
             if choice == "a":
                 db.update_post(p["id"], status="approved")
-                print(f"✓ Approved — will publish {_local(p['scheduled_for'])} (via lg publish-due)")
+                print(f"✓ Approved — will publish {_local(p['scheduled_for'])} (via opscout publish-due)")
                 break
             if choice == "e":
                 p["text"] = _edit(p["text"])
@@ -144,7 +144,7 @@ def cmd_stats(a):
 
 def cmd_import(a):
     added, skipped = db.import_leads_csv(a.csv, a.source)
-    print(f"Imported {added} leads ({skipped} skipped/duplicates). Next: lg run leads")
+    print(f"Imported {added} leads ({skipped} skipped/duplicates). Next: opscout run leads")
 
 
 def cmd_outreach(a):
@@ -152,7 +152,7 @@ def cmd_outreach(a):
     limit = a.limit or load_config().get("outreach", {}).get("daily_connection_limit", 15)
     leads = db.list_leads("scored", limit=limit, min_score=a.min_score)
     if not leads:
-        print("No qualified leads waiting. Import some (lg leads import) and run: lg run leads")
+        print("No qualified leads waiting. Import some (opscout leads import) and run: opscout run leads")
         return
     print(f"{len(leads)} leads to contact today. Open each profile, send the note, then mark it.")
     for l in leads:
@@ -183,7 +183,7 @@ def cmd_leads(a):
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="lg", description="LinkedIn growth agent")
+    p = argparse.ArgumentParser(prog="opscout", description="OpScout: find problems worth building for, the people to build with, and opportunities")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("web", help="open the web dashboard (localhost:8765)").set_defaults(f=cmd_web)

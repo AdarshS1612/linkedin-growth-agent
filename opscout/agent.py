@@ -2,7 +2,7 @@
 
 It runs as a Claude tool-use loop over local tools. It can draft, queue, score
 and analyse, but it has NO tool to publish, approve, connect or message —
-those stay with you (`lg review`, `lg outreach`).
+those stay with you (`opscout review`, `opscout outreach`).
 """
 from __future__ import annotations
 

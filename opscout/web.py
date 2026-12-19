@@ -26,7 +26,7 @@ from . import db, linkedin_api as li, services
 from .config import CONFIG_PATH, load_config
 
 STATIC = Path(__file__).parent / "static"
-HOST, PORT = "127.0.0.1", int(os.environ.get("LG_PORT", "8765"))
+HOST, PORT = "127.0.0.1", int(os.environ.get("OPSCOUT_PORT", "8765"))
 AUTOPUBLISH_EVERY = 300  # seconds
 
 @asynccontextmanager
@@ -35,7 +35,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="LinkedIn Growth", docs_url=None, redoc_url=None, lifespan=lifespan)
+app = FastAPI(title="OpScout", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
 # ── local-only safety ────────────────────────────────────────
@@ -393,7 +393,7 @@ def agent_run_get(rid: str):
 # ── auto-publisher: publishes APPROVED posts when their time comes ──
 class Scheduler:
     def __init__(self):
-        self.state = {"enabled": os.environ.get("LG_AUTOPUBLISH", "1") == "1",
+        self.state = {"enabled": os.environ.get("OPSCOUT_AUTOPUBLISH", "1") == "1",
                       "last_check": None, "last_results": []}
 
     def loop(self):
@@ -429,8 +429,8 @@ def main() -> None:
     import uvicorn
     import webbrowser
     url = f"http://localhost:{PORT}"
-    print(f"LinkedIn Growth dashboard → {url}  (Ctrl+C to stop)")
-    if os.environ.get("LG_NO_BROWSER") != "1":
+    print(f"OpScout dashboard → {url}  (Ctrl+C to stop)")
+    if os.environ.get("OPSCOUT_NO_BROWSER") != "1":
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     uvicorn.run(app, host=HOST, port=PORT, log_level="warning")
 

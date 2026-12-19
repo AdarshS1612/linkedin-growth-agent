@@ -1,5 +1,5 @@
 [project]
-name = "linkedin-growth"
+name = "opscout"
 version = "0.1.0"
 description = "Find real problems to build for, connect with customers, investors and recruiters, and grow on LinkedIn. Claude agent + MCP server + web dashboard; you approve everything."
 readme = "README.md"
@@ -28,14 +28,14 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/AdarshS1612/linkedin-growth-agent"
-Demo = "https://adarshs1612.github.io/linkedin-growth-agent/"
-Issues = "https://github.com/AdarshS1612/linkedin-growth-agent/issues"
+Homepage = "https://github.com/AdarshS1612/opscout"
+Demo = "https://adarshs1612.github.io/opscout/"
+Issues = "https://github.com/AdarshS1612/opscout/issues"
 
 [project.scripts]
-lg = "linkedin_growth.cli:main"
-linkedin-mcp = "linkedin_growth.mcp_server:main"
-lg-web = "linkedin_growth.web:main"
+opscout = "opscout.cli:main"
+opscout-mcp = "opscout.mcp_server:main"
+opscout-web = "opscout.web:main"
 
 [build-system]
 requires = ["hatchling"]

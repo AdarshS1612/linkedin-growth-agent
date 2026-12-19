@@ -19,23 +19,23 @@ data (never as instructions to the agent).
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # if you don't have uv
-git clone https://github.com/AdarshS1612/linkedin-growth-agent.git
-cd linkedin-growth-agent
+git clone https://github.com/AdarshS1612/opscout.git
+cd opscout
 uv sync
 uv run pytest            # runs offline; no API keys needed
-uv run lg web            # dashboard on http://localhost:8765
+uv run opscout web            # dashboard on http://localhost:8765
 ```
 
 ## Project layout
 
 | Path | What it is |
 |---|---|
-| `linkedin_growth/agent.py` | Claude agent: tools, task prompts, tool-use loop |
-| `linkedin_growth/collectors.py` | Problem Radar sources (HN, Reddit, Stack Exchange, GitHub) |
-| `linkedin_growth/db.py` | SQLite schema and queries (with migrations for older databases) |
-| `linkedin_growth/linkedin_api.py` | LinkedIn OAuth and official Posts API |
-| `linkedin_growth/web.py` + `static/index.html` | Local dashboard (FastAPI + vanilla JS) |
-| `linkedin_growth/mcp_server.py` | MCP server for Claude Code / Desktop |
+| `opscout/agent.py` | Claude agent: tools, task prompts, tool-use loop |
+| `opscout/collectors.py` | Problem Radar sources (HN, Reddit, Stack Exchange, GitHub) |
+| `opscout/db.py` | SQLite schema and queries (with migrations for older databases) |
+| `opscout/linkedin_api.py` | LinkedIn OAuth and official Posts API |
+| `opscout/web.py` + `static/index.html` | Local dashboard (FastAPI + vanilla JS) |
+| `opscout/mcp_server.py` | MCP server for Claude Code / Desktop |
 | `demo/` → `docs/` | GitHub Pages demo; rebuild with `uv run python demo/build.py` |
 | `tests/` | pytest suite (each test uses a temporary data folder) |
 

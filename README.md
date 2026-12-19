@@ -1,11 +1,14 @@
-# LinkedIn Growth: MCP server + Claude agent
+# OpScout
 
-[![CI](https://github.com/AdarshS1612/linkedin-growth-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/AdarshS1612/linkedin-growth-agent/actions/workflows/ci.yml)
+**Your AI opportunity scout.** Find problems worth building for, the people to build with, and the
+opportunities (customers, funding, jobs) that come from showing your work.
+
+[![CI](https://github.com/AdarshS1612/opscout/actions/workflows/ci.yml/badge.svg)](https://github.com/AdarshS1612/opscout/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**[▶ Live demo of the dashboard](https://adarshs1612.github.io/linkedin-growth-agent/)** (sample data in your browser; nothing is posted and no AI is called; try the Problems and Career tabs). Rebuild it with `uv run python demo/build.py`.
+**[▶ Live demo of the dashboard](https://adarshs1612.github.io/opscout/)** (sample data in your browser; nothing is posted and no AI is called; try the Problems and Career tabs). Rebuild it with `uv run python demo/build.py`.
 
 One local tool for four jobs, with **you approving everything** that goes out:
 
@@ -20,31 +23,31 @@ One local tool for four jobs, with **you approving everything** that goes out:
 
 ```
              ┌───────────── you ─────────────┐
-             │ lg review   (approve posts)   │
-             │ lg outreach (send notes)      │
+             │ opscout review   (approve posts)   │
+             │ opscout outreach (send notes)      │
              └──────▲───────────────▲────────┘
                     │ drafts        │ qualified leads + notes
 ┌──────────────┐  ┌─┴───────────────┴─┐   ┌──────────────────────┐
 │ Claude Code /│  │  Growth agent     │   │ LinkedIn official API│
-│ Desktop      ├─▶│  (lg run ...)     │   │  posts, images,      │
+│ Desktop      ├─▶│  (opscout run ...)     │   │  posts, images,      │
 │ via MCP      │  │  SQLite store     ├──▶│  profile             │
 └──────────────┘  └───────────────────┘   └──────────────────────┘
-                     lg publish-due (cron): publishes APPROVED posts only
+                     opscout publish-due (cron): publishes APPROVED posts only
 ```
 
 | Piece | What it does |
 |---|---|
-| **`lg web`** | **Web dashboard at http://localhost:8765. Everything below is in one page: review queue, outreach list, leads pipeline, agent runs with live output, stats, settings, LinkedIn connect, and auto-publishing** |
-| `linkedin-mcp` | MCP server. Lets Claude Code/Desktop queue posts, read stats, manage leads, and publish posts you approved |
-| `lg run content` | Agent plans next week, writes posts in your voice, and schedules them into your posting slots |
-| `lg run leads` | Agent scores imported leads against your ICP and writes personal connection notes and follow-ups |
-| `lg run insights` | Agent studies post stats and saves learnings that steer future content |
-| `lg run discover` | Collects posts from your sources, then finds, groups and ranks real problems, and saves people worth interviewing as leads |
-| `lg collect` | Collects posts only (no AI, free) |
-| `lg run profile` | Writes your recruiter-ready LinkedIn profile kit |
-| `lg review` | You approve, edit, reject (with feedback) or reschedule each draft |
-| `lg publish-due` | Publishes approved posts at their scheduled time (run from cron) |
-| `lg outreach` | Today's contact list: profile link, note and follow-up. You send them yourself |
+| **`opscout web`** | **Web dashboard at http://localhost:8765. Everything below is in one page: review queue, outreach list, leads pipeline, agent runs with live output, stats, settings, LinkedIn connect, and auto-publishing** |
+| `opscout-mcp` | MCP server. Lets Claude Code/Desktop queue posts, read stats, manage leads, and publish posts you approved |
+| `opscout run content` | Agent plans next week, writes posts in your voice, and schedules them into your posting slots |
+| `opscout run leads` | Agent scores imported leads against your ICP and writes personal connection notes and follow-ups |
+| `opscout run insights` | Agent studies post stats and saves learnings that steer future content |
+| `opscout run discover` | Collects posts from your sources, then finds, groups and ranks real problems, and saves people worth interviewing as leads |
+| `opscout collect` | Collects posts only (no AI, free) |
+| `opscout run profile` | Writes your recruiter-ready LinkedIn profile kit |
+| `opscout review` | You approve, edit, reject (with feedback) or reschedule each draft |
+| `opscout publish-due` | Publishes approved posts at their scheduled time (run from cron) |
+| `opscout outreach` | Today's contact list: profile link, note and follow-up. You send them yourself |
 
 **On purpose, the agent cannot** send connection requests or DMs, approve its own posts, or scrape
 LinkedIn. Automating those breaks LinkedIn's User Agreement and gets accounts restricted.
@@ -56,8 +59,8 @@ LinkedIn. Automating those breaks LinkedIn's User Agreement and gets accounts re
 ```bash
 # uv installs and manages Python for you:
 curl -LsSf https://astral.sh/uv/install.sh | sh
-git clone https://github.com/AdarshS1612/linkedin-growth-agent.git ~/linkedin-growth
-cd ~/linkedin-growth
+git clone https://github.com/AdarshS1612/opscout.git ~/opscout
+cd ~/opscout
 uv sync                       # creates .venv, installs Python and dependencies
 cp .env.example .env
 ```
@@ -72,13 +75,13 @@ cp .env.example .env
 4. Copy the **Client ID** and **Client Secret** into `.env`.
 5. Connect your account:
    ```bash
-   uv run lg auth          # opens your browser, you approve, done
-   uv run lg status
+   uv run opscout auth          # opens your browser, you approve, done
+   uv run opscout status
    ```
-   The token lasts about 60 days. `lg status` shows how many days are left; run `lg auth` again when it expires.
+   The token lasts about 60 days. `opscout status` shows how many days are left; run `opscout auth` again when it expires.
 
 > Optional: for automatic post analytics, apply for the Community Management API
-> (needs LinkedIn review). Until then, record numbers with `lg stats` or tell Claude through MCP.
+> (needs LinkedIn review). Until then, record numbers with `opscout stats` or tell Claude through MCP.
 
 ## 3. Connect Claude
 
@@ -95,7 +98,7 @@ Everything is configurable, and the agent re-reads it on every run.
 ## 5. Open the dashboard
 
 ```bash
-uv run lg web        # opens http://localhost:8765 in your browser
+uv run opscout web        # opens http://localhost:8765 in your browser
 ```
 
 | Tab | What you do there |
@@ -133,17 +136,17 @@ Respect each community: talk to people about their problem, don't pitch in their
 ## 7. Weekly routine from the terminal (optional; same as the dashboard)
 
 ```bash
-uv run lg run content                 # Monday: draft the week's posts
-uv run lg review                      # approve / edit / reject
-uv run lg leads import ~/Downloads/Connections.csv   # or your own CSV
-uv run lg run leads                   # score leads + write notes
-uv run lg outreach                    # daily: send 10-15 notes yourself
-uv run lg stats 12 --impressions 4100 --reactions 88 --comments 23   # 2-3 days after a post
-uv run lg run insights                # Friday: learn what worked
+uv run opscout run content                 # Monday: draft the week's posts
+uv run opscout review                      # approve / edit / reject
+uv run opscout leads import ~/Downloads/Connections.csv   # or your own CSV
+uv run opscout run leads                   # score leads + write notes
+uv run opscout outreach                    # daily: send 10-15 notes yourself
+uv run opscout stats 12 --impressions 4100 --reactions 88 --comments 23   # 2-3 days after a post
+uv run opscout run insights                # Friday: learn what worked
 ```
 
 Steer a run with a one-off note:
-`uv run lg run content --note "one post announcing our webinar on Jan 20"`
+`uv run opscout run content --note "one post announcing our webinar on Jan 20"`
 
 **Lead sources** (all ToS-safe): LinkedIn's own data export (*Settings → Data privacy →
 Get a copy of your data → Connections*), people who comment on or react to your posts (add
@@ -155,25 +158,25 @@ copy by hand. CSV columns: `name,title,company,location,profile_url,notes`.
 ```bash
 crontab -e
 # publish approved posts every 15 minutes
-*/15 * * * * cd ~/linkedin-growth && ~/.local/bin/uv run lg publish-due >> data/cron.log 2>&1
+*/15 * * * * cd ~/opscout && ~/.local/bin/uv run opscout publish-due >> data/cron.log 2>&1
 # draft next week's posts every Sunday at 18:00 (you still approve them)
-0 18 * * 0  cd ~/linkedin-growth && ~/.local/bin/uv run lg run content >> data/cron.log 2>&1
+0 18 * * 0  cd ~/opscout && ~/.local/bin/uv run opscout run content >> data/cron.log 2>&1
 ```
 
 ## 9. Use it from Claude Code (MCP)
 
 ```bash
-claude mcp add linkedin -- ~/.local/bin/uv --directory ~/linkedin-growth run linkedin-mcp
+claude mcp add linkedin -- ~/.local/bin/uv --directory ~/opscout run opscout-mcp
 ```
 
 Then ask: *"Draft 2 posts about X for Thursday and Friday"*, *"Show my lead funnel"*,
-*"Publish post 14"* (works only after you approve it in `lg review`).
+*"Publish post 14"* (works only after you approve it in `opscout review`).
 
 For Claude Desktop, add this to `claude_desktop_config.json`:
 ```json
 { "mcpServers": { "linkedin": {
   "command": "/Users/YOU/.local/bin/uv",
-  "args": ["--directory", "/Users/YOU/linkedin-growth", "run", "linkedin-mcp"] } } }
+  "args": ["--directory", "/Users/YOU/opscout", "run", "opscout-mcp"] } } }
 ```
 
 ---

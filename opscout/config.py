@@ -10,8 +10,8 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
-CONFIG_PATH = Path(os.environ.get("LG_CONFIG", PROJECT_ROOT / "config.yaml"))
-DATA_DIR = Path(os.environ.get("LG_DATA_DIR", PROJECT_ROOT / "data"))
+CONFIG_PATH = Path(os.environ.get("OPSCOUT_CONFIG", PROJECT_ROOT / "config.yaml"))
+DATA_DIR = Path(os.environ.get("OPSCOUT_DATA_DIR", PROJECT_ROOT / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 DB_PATH = DATA_DIR / "linkedin.db"

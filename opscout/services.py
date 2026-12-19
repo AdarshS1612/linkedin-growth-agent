@@ -12,7 +12,7 @@ def publish(post_id: int) -> dict:
     if post["status"] != "approved":
         raise PermissionError(
             f"Post {post_id} is '{post['status']}'. Only approved posts can be published "
-            "— approve it with: lg review")
+            "— approve it with: opscout review")
     try:
         urn = li.create_post(post["text"], image_path=post["image_path"],
                              article_url=post["article_url"])

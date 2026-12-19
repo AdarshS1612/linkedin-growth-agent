@@ -104,11 +104,11 @@ def exchange_code(code: str) -> dict:
 
 def _load_token() -> dict:
     if not TOKEN_PATH.exists():
-        raise LinkedInError("Not connected to LinkedIn. Run: lg auth")
+        raise LinkedInError("Not connected to LinkedIn. Run: opscout auth")
     tok = json.loads(TOKEN_PATH.read_text())
     expires = tok["obtained_at"] + int(tok.get("expires_in", 0))
     if time.time() > expires - 300:
-        raise LinkedInError("LinkedIn token expired (they last ~60 days). Run: lg auth")
+        raise LinkedInError("LinkedIn token expired (they last ~60 days). Run: opscout auth")
     return tok
 
 
